@@ -1,0 +1,21 @@
+<script>
+  import { app, go } from '../lib/store.svelte.js';
+  import { retourFor } from '../lib/session.js';
+  import { renderMarkdown } from '../lib/markdown.js';
+
+  const last = $derived(app.data.sent.at(-1));
+  const r = $derived(last ? retourFor(last.id) : null);
+</script>
+
+<main class="main">
+  {#if r}
+    <div class="quiet small">Retour du prof · {last.id}</div>
+    <div class="card md">{@html renderMarkdown(r.text)}</div>
+  {:else}
+    <h1>Pas encore de retour</h1>
+    <p class="quiet">Le bilan apparaîtra ici dès que le prof l'aura écrit.</p>
+  {/if}
+</main>
+<nav class="bar">
+  <button class="btn grow" onclick={() => go('home')}>Accueil</button>
+</nav>

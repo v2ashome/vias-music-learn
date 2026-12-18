@@ -1,0 +1,47 @@
+# VIAS Music Learn
+
+Appli web installable de suivi d'apprentissage de la guitare, utilisable hors ligne. Projet personnel.
+
+**Adresse de l'appli :** https://v2ashome.github.io/vias-music-learn/
+
+## Ce que fait l'appli
+
+- Affiche la séance du jour : exercices numérotés avec cordes, frettes, doigts, durée, objectif et tablature.
+- Minuteur par exercice, écran maintenu allumé pendant la séance.
+- Débrief exercice par exercice, en texte ou en dictée, puis questions de reconnaissance des notes.
+- Fonctionne sans réseau : tout est gardé sur l'appareil, et le débrief part tout seul au retour de la connexion.
+- Affiche le bilan du prof et le journal des séances.
+
+## Pourquoi ce dépôt ne contient aucune donnée
+
+Ce dépôt public ne contient que le code de l'appli. Les données de suivi sont dans un dépôt **privé** séparé.
+Chaque appareil y accède avec sa propre clé d'accès GitHub, limitée à ce seul dépôt privé, et gardée uniquement sur l'appareil.
+Ni la clé ni les données ne passent jamais par ce dépôt.
+
+## Installer l'appli
+
+1. Ouvrir l'adresse ci-dessus dans Chrome (Android) ou dans Chrome ou Edge (Windows, Linux).
+2. Android : menu ⋮ › « Installer l'application ». PC : icône d'installation dans la barre d'adresse.
+3. Au premier lancement, ouvrir les réglages, coller la clé d'accès au dépôt de suivi, puis « Relier et synchroniser ».
+
+## Format des données (dépôt de suivi)
+
+| Fichier | Écrit par | Rôle |
+| --- | --- | --- |
+| `Suivi/seance-prochaine.json` | le prof | Séance à jouer : exercices et questions |
+| `Suivi/debriefs/<date>-<séance>-<appareil>.json` | l'appli | Un fichier par séance jouée |
+| `Suivi/retours/<date>-<séance>.md` | le prof | Bilan de la séance |
+| `Suivi/journal.md`, `Suivi/etat-actuel.md` | le prof | Journal et état du suivi |
+| `Suivi/en-cours.json` | l'appli | Séance commencée, pour la reprendre sur un autre appareil |
+
+Chaque fichier n'a qu'un seul auteur : aucun conflit de synchronisation possible en usage normal.
+
+## Développement
+
+```bash
+npm ci
+npm run dev      # serveur local
+npm run build    # version de production dans dist/
+```
+
+Svelte 5, Vite, vite-plugin-pwa. Mise en ligne automatique sur GitHub Pages à chaque modification de `main`.
