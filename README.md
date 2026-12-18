@@ -36,6 +36,12 @@ Ni la clé ni les données ne passent jamais par ce dépôt.
 
 Chaque fichier n'a qu'un seul auteur : aucun conflit de synchronisation possible en usage normal.
 
+## Manuel pour l'assistant IA (le prof)
+
+[MANUEL-IA.md](MANUEL-IA.md) explique à n'importe quelle IA (Claude, ChatGPT, Gemini…), sans connecteur, comment guider la mise en place du suivi puis jouer le rôle du prof : lire les débriefs, écrire les bilans et préparer la séance suivante.
+Il suffit de lui donner cette adresse : https://github.com/v2ashome/vias-music-learn/blob/main/MANUEL-IA.md
+(version texte brut : https://raw.githubusercontent.com/v2ashome/vias-music-learn/main/MANUEL-IA.md)
+
 ## Développement
 
 ```bash
