@@ -26,6 +26,7 @@
     </div>
   {:else}
     <div class="quiet small">Prochaine séance{s.sous_titre ? ` · ${s.sous_titre}` : ''}</div>
+    {#if s.instrument}<div class="instr">{s.instrument}</div>{/if}
     <h1 style="font-size: 40px">{s.titre || `Séance ${s.id}`}</h1>
     <div class="row between small quiet" style="margin-top: -6px">
       <span>{total} min prévues</span>
@@ -75,5 +76,6 @@
 </nav>
 
 <style>
+  .instr { align-self: flex-start; background: var(--accent-tint); color: var(--accent); border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 600; margin-bottom: -6px; }
   .num { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-tint); color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; flex: none; }
 </style>

@@ -65,7 +65,7 @@
       <button class="btn sm" style="color: var(--bad); border-color: var(--bad)" onclick={() => { if (confirm('Abandonner la séance en cours ?')) abandonSession(); }}>Abandonner la séance</button>
     </div>
   {/if}
-  <p class="quiet small">Appareil : {app.data.device} · version 1.0</p>
+  <p class="quiet small">Appareil : {app.data.device} · version 1.1</p>
 </main>
 <nav class="bar">
   <button class="btn grow" onclick={() => go('home')}>Accueil</button>

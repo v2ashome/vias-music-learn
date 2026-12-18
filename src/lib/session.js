@@ -4,6 +4,11 @@ import { sync, closeRemoteCurrent } from './sync.svelte.js';
 
 export const REQUIRED = ['cordes', 'frettes', 'doigts', 'duree_min', 'objectif'];
 
+export function metroInit(e) {
+  const p = e.metronome || {};
+  return { on: false, used: false, bpm: p.bpm || 80, mesure: p.mesure || '4/4', sub: p.subdivision || 1, accent: p.accent ?? true, lastBpm: null };
+}
+
 export function touch() {
   if (app.data.current) app.data.current.majLe = new Date().toISOString();
   save();
@@ -21,7 +26,7 @@ export function startSession(fromRemote) {
       ressenti: { fatigue: 0, tension: 0, note: '' },
       exIndex: 0,
       timer: { left: (s.exercices[0]?.duree_min || 0) * 60, endAt: null },
-      exercices: s.exercices.map((e) => ({ num: e.num, joueS: 0, texte: '', mesure: '', difficulte: false })),
+      exercices: s.exercices.map((e) => ({ num: e.num, joueS: 0, texte: '', mesure: '', difficulte: false, metro: metroInit(e) })),
       douleur: false,
       questions: (s.questions || []).map(() => ({ reponse: '', vue: false })),
     };
@@ -45,6 +50,7 @@ export async function finishSession() {
   const debrief = {
     format: 1,
     seance: c.seanceId,
+    instrument: s.instrument || null,
     date,
     appareil: app.data.device,
     debut: c.debut,
@@ -60,6 +66,12 @@ export async function finishSession() {
       debrief: c.exercices[i].texte,
       ...(e.mesure ? { mesure: e.mesure, mesure_valeur: c.exercices[i].mesure === '' ? null : Number(c.exercices[i].mesure) } : {}),
       difficulte_ajoutee: c.exercices[i].difficulte,
+      metronome: {
+        utilise: !!c.exercices[i].metro?.used,
+        tempo_bpm: c.exercices[i].metro?.used ? c.exercices[i].metro.lastBpm : null,
+        mesure: c.exercices[i].metro?.mesure,
+        preregle_bpm: e.metronome?.bpm ?? null,
+      },
     })),
     questions: (s.questions || []).map((q, i) => ({
       question: q.question,

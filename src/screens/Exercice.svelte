@@ -1,7 +1,8 @@
 <script>
   import { onMount } from 'svelte';
   import { app, go, save } from '../lib/store.svelte.js';
-  import { touch, REQUIRED } from '../lib/session.js';
+  import { touch, REQUIRED, metroInit } from '../lib/session.js';
+  import Metronome from '../components/Metronome.svelte';
   import { keepScreenOn, endSignal } from '../lib/device.js';
 
   const s = $derived(app.data.seance);
@@ -16,6 +17,10 @@
   const done = $derived(!running && left === 0);
   const fmt = (x) => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`;
   const labels = { cordes: 'Cordes', frettes: 'Frettes', doigts: 'Doigts', duree_min: 'Durée', objectif: 'Objectif' };
+
+  $effect.pre(() => {
+    if (c && e && !c.exercices[i].metro) c.exercices[i].metro = metroInit(e);
+  });
 
   onMount(() => {
     keepScreenOn(true);
@@ -61,7 +66,7 @@
 {#if c && e}
 <main class="main">
   <div class="progress"><div style="width: {((i + 1) / s.exercices.length) * 100}%"></div></div>
-  <div class="quiet small">Exercice {i + 1} sur {s.exercices.length}</div>
+  <div class="quiet small">Exercice {i + 1} sur {s.exercices.length}{s.instrument ? ` · ${s.instrument}` : ''}</div>
   <h1>{e.titre || 'Titre manquant'}</h1>
   <div class="split">
     <div class="stack">
@@ -86,6 +91,9 @@
         <button class="btn sm" onclick={plusMinute}>+1 min</button>
       </div>
       {#if done}<div style="color: var(--accent)" class="small">Temps écoulé. Passe à la suite quand tu veux.</div>{/if}
+      {#key i}{#if c.exercices[i].metro}
+        <Metronome preset={e.metronome || null} m={c.exercices[i].metro} onchange={touch} />
+      {/if}{/key}
     </div>
   </div>
 </main>
