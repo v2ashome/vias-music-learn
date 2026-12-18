@@ -37,7 +37,11 @@ export function makeClient({ owner, repo, token, branch = 'main' }) {
     if (res.status === 404) return null;
     if (!res.ok) {
       let msg = res.statusText;
-      try { msg = (await res.json()).message || msg; } catch { /* rien */ }
+      try {
+        msg = (await res.json()).message || msg;
+      } catch {
+        /* rien */
+      }
       throw new GitHubError(res.status, msg);
     }
     return res.json();

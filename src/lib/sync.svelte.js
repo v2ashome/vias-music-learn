@@ -66,12 +66,15 @@ async function doSync() {
     app.data.retours = next;
 
     const debriefs = await gh.listDir(P.debriefs);
-    app.data.debriefDates = [...new Set(debriefs.map((f) => f.name.slice(0, 10)).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)))];
+    app.data.debriefDates = [
+      ...new Set(debriefs.map((f) => f.name.slice(0, 10)).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d))),
+    ];
 
     app.data.lastSync = new Date().toISOString();
     save();
   } catch (e) {
-    net.error = e.status === 401 ? 'Clé d\'accès refusée : vérifie-la dans les réglages.' : `Synchro impossible : ${e.message}`;
+    net.error =
+      e.status === 401 ? "Clé d'accès refusée : vérifie-la dans les réglages." : `Synchro impossible : ${e.message}`;
   } finally {
     net.syncing = false;
   }
@@ -80,8 +83,12 @@ async function doSync() {
 async function syncCurrent(gh) {
   const remote = await gh.readFile(P.enCours);
   const mine = app.data.current;
-  let remoteData = null;
-  try { remoteData = remote ? JSON.parse(remote.text) : null; } catch { remoteData = null; }
+  let remoteData;
+  try {
+    remoteData = remote ? JSON.parse(remote.text) : null;
+  } catch {
+    remoteData = null;
+  }
 
   if (mine) {
     const payload = JSON.stringify({ ...$state.snapshot(mine), device: app.data.device }, null, 2);
@@ -102,14 +109,28 @@ export async function closeRemoteCurrent(seanceId) {
   try {
     const gh = client();
     const remote = await gh.readFile(P.enCours);
-    await gh.writeFile(P.enCours, JSON.stringify({ seanceId, termine: true, majLe: new Date().toISOString() }, null, 2), `Séance ${seanceId} terminée`, remote?.sha);
-  } catch { /* sans gravité : retenté à la prochaine synchro */ }
+    await gh.writeFile(
+      P.enCours,
+      JSON.stringify({ seanceId, termine: true, majLe: new Date().toISOString() }, null, 2),
+      `Séance ${seanceId} terminée`,
+      remote?.sha,
+    );
+  } catch {
+    /* sans gravité : retenté à la prochaine synchro */
+  }
 }
 
 export function startAutoSync() {
-  window.addEventListener('online', () => { net.online = true; sync(); });
-  window.addEventListener('offline', () => { net.online = false; });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
+  window.addEventListener('online', () => {
+    net.online = true;
+    sync();
+  });
+  window.addEventListener('offline', () => {
+    net.online = false;
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') sync();
+  });
   setInterval(sync, 5 * 60 * 1000);
   sync();
 }

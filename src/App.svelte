@@ -12,7 +12,17 @@
   import Journal from './screens/Journal.svelte';
   import Reglages from './screens/Reglages.svelte';
 
-  const screens = { home: Home, ressenti: Ressenti, ex: Exercice, debrief: Debrief, quiz: Quiz, fin: Fin, retour: Retour, journal: Journal, reglages: Reglages };
+  const screens = {
+    home: Home,
+    ressenti: Ressenti,
+    ex: Exercice,
+    debrief: Debrief,
+    quiz: Quiz,
+    fin: Fin,
+    retour: Retour,
+    journal: Journal,
+    reglages: Reglages,
+  };
   const Screen = $derived(screens[app.screen] || Home);
 
   onMount(async () => {
@@ -28,7 +38,8 @@
   const status = $derived.by(() => {
     const waiting = app.data.outbox.length;
     if (!configured()) return { color: 'var(--quiet)', label: 'Non connecté' };
-    if (!net.online) return { color: 'var(--quiet)', label: waiting ? `Hors ligne · ${waiting} en attente` : 'Hors ligne' };
+    if (!net.online)
+      return { color: 'var(--quiet)', label: waiting ? `Hors ligne · ${waiting} en attente` : 'Hors ligne' };
     if (net.syncing) return { color: 'var(--accent)', label: 'Synchro…' };
     if (net.error) return { color: 'var(--bad)', label: 'Erreur de synchro' };
     if (waiting) return { color: 'var(--accent)', label: `${waiting} en attente` };

@@ -15,13 +15,18 @@
   {#if !configured()}
     <div class="card stack">
       <h1>Bienvenue</h1>
-      <p class="quiet" style="margin: 0">Pour commencer, relie l'appli à ton dépôt de suivi avec ta clé d'accès GitHub. C'est à faire une seule fois sur cet appareil.</p>
+      <p class="quiet" style="margin: 0">
+        Pour commencer, relie l'appli à ton dépôt de suivi avec ta clé d'accès GitHub. C'est à faire une seule fois sur
+        cet appareil.
+      </p>
       <button class="btn primary" onclick={() => go('reglages')}>Relier le dépôt</button>
     </div>
   {:else if !s}
     <div class="card stack">
       <h1>Aucune séance</h1>
-      <p class="quiet" style="margin: 0">La prochaine séance n'est pas encore sur cet appareil. Il faut une connexion pour la récupérer la première fois.</p>
+      <p class="quiet" style="margin: 0">
+        La prochaine séance n'est pas encore sur cet appareil. Il faut une connexion pour la récupérer la première fois.
+      </p>
       <button class="btn primary" onclick={sync} disabled={!net.online || net.syncing}>Synchroniser</button>
     </div>
   {:else}
@@ -43,7 +48,9 @@
       {/each}
       {#if s.questions?.length}
         <div class="row" style="padding: 12px 0">
-          <span class="num">?</span><span style="flex: 1">{s.questions.length} question{s.questions.length > 1 ? "s" : ""} de notes</span>
+          <span class="num">?</span><span style="flex: 1">
+            {s.questions.length} question{s.questions.length > 1 ? 's' : ''} de notes
+          </span>
         </div>
       {/if}
     </div>
@@ -55,27 +62,71 @@
     </button>
   {/if}
   {#if retour}
-    <button class="card" style="text-align: left; background: var(--ok-tint); min-height: 56px" onclick={() => go('retour')}>
+    <button
+      class="card"
+      style="text-align: left; background: var(--ok-tint); min-height: 56px"
+      onclick={() => go('retour')}
+    >
       Retour du prof disponible pour {last.id} ›
     </button>
   {/if}
   {#if net.error}<div class="card small" style="color: var(--bad)">{net.error}</div>{/if}
-  {#if app.data.lastSync}<div class="quiet small">Dernière synchro : {new Date(app.data.lastSync).toLocaleString('fr-FR')}</div>{/if}
+  {#if app.data.lastSync}<div class="quiet small">
+      Dernière synchro : {new Date(app.data.lastSync).toLocaleString('fr-FR')}
+    </div>{/if}
 </main>
 
 <nav class="bar">
   <button class="btn" onclick={() => go('journal')}>Journal</button>
   <button class="btn" onclick={() => go('reglages')} aria-label="Réglages">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="3" /><path
+        d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"
+      />
+    </svg>
   </button>
   {#if app.data.current}
-    <button class="btn primary" onclick={() => go(app.data.current.screen === 'home' ? 'ressenti' : app.data.current.screen)}>Reprendre la séance</button>
+    <button
+      class="btn primary"
+      onclick={() => go(app.data.current.screen === 'home' ? 'ressenti' : app.data.current.screen)}
+    >
+      Reprendre la séance
+    </button>
   {:else}
     <button class="btn primary" disabled={!s} onclick={() => startSession()}>Commencer</button>
   {/if}
 </nav>
 
 <style>
-  .instr { align-self: flex-start; background: var(--accent-tint); color: var(--accent); border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 600; margin-bottom: -6px; }
-  .num { width: 30px; height: 30px; border-radius: 50%; background: var(--accent-tint); color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; flex: none; }
+  .instr {
+    align-self: flex-start;
+    background: var(--accent-tint);
+    color: var(--accent);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: -6px;
+  }
+  .num {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--accent-tint);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 14px;
+    flex: none;
+  }
 </style>

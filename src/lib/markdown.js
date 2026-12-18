@@ -15,7 +15,12 @@ export function renderMarkdown(md) {
   const out = [];
   let i = 0;
   let list = null;
-  const closeList = () => { if (list) { out.push(`</${list}>`); list = null; } };
+  const closeList = () => {
+    if (list) {
+      out.push(`</${list}>`);
+      list = null;
+    }
+  };
   while (i < lines.length) {
     const l = lines[i];
     if (l.startsWith('```')) {
@@ -33,18 +38,42 @@ export function renderMarkdown(md) {
       const n = Math.min(m[1].length + 1, 5);
       out.push(`<h${n}>${inline(m[2])}</h${n}>`);
     } else if ((m = l.match(/^\s*[-*]\s+(.*)$/))) {
-      if (list !== 'ul') { closeList(); out.push('<ul>'); list = 'ul'; }
+      if (list !== 'ul') {
+        closeList();
+        out.push('<ul>');
+        list = 'ul';
+      }
       out.push(`<li>${inline(m[1])}</li>`);
     } else if ((m = l.match(/^\s*\d+\.\s+(.*)$/))) {
-      if (list !== 'ol') { closeList(); out.push('<ol>'); list = 'ol'; }
+      if (list !== 'ol') {
+        closeList();
+        out.push('<ol>');
+        list = 'ol';
+      }
       out.push(`<li>${inline(m[1])}</li>`);
     } else if (/^\s*\|/.test(l)) {
       closeList();
       const rows = [];
       while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
-      const cells = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => inline(c.trim()));
+      const cells = (r) =>
+        r
+          .trim()
+          .replace(/^\||\|$/g, '')
+          .split('|')
+          .map((c) => inline(c.trim()));
       const body = rows.filter((r) => !/^\s*\|[\s:|-]+\|\s*$/.test(r));
-      out.push('<div class="table"><table>' + body.map((r, k) => `<tr>${cells(r).map((c) => (k === 0 ? `<th>${c}</th>` : `<td>${c}</td>`)).join('')}</tr>`).join('') + '</table></div>');
+      out.push(
+        '<div class="table"><table>' +
+          body
+            .map(
+              (r, k) =>
+                `<tr>${cells(r)
+                  .map((c) => (k === 0 ? `<th>${c}</th>` : `<td>${c}</td>`))
+                  .join('')}</tr>`,
+            )
+            .join('') +
+          '</table></div>',
+      );
       continue;
     } else if (/^---+$/.test(l.trim())) {
       closeList();
@@ -54,7 +83,12 @@ export function renderMarkdown(md) {
     } else {
       closeList();
       const buf = [l];
-      while (i + 1 < lines.length && lines[i + 1].trim() && !/^(#|```|\s*[-*]\s|\s*\d+\.\s|\s*\||---)/.test(lines[i + 1])) buf.push(lines[++i]);
+      while (
+        i + 1 < lines.length &&
+        lines[i + 1].trim() &&
+        !/^(#|```|\s*[-*]\s|\s*\d+\.\s|\s*\||---)/.test(lines[i + 1])
+      )
+        buf.push(lines[++i]);
       out.push(`<p>${inline(buf.join(' '))}</p>`);
     }
     i++;

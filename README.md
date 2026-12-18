@@ -26,13 +26,13 @@ Ni la clé ni les données ne passent jamais par ce dépôt.
 
 ## Format des données (dépôt de suivi)
 
-| Fichier | Écrit par | Rôle |
-| --- | --- | --- |
-| `Suivi/seance-prochaine.json` | le prof | Séance à jouer : exercices et questions |
-| `Suivi/debriefs/<date>-<séance>-<appareil>.json` | l'appli | Un fichier par séance jouée |
-| `Suivi/retours/<date>-<séance>.md` | le prof | Bilan de la séance |
-| `Suivi/journal.md`, `Suivi/etat-actuel.md` | le prof | Journal et état du suivi |
-| `Suivi/en-cours.json` | l'appli | Séance commencée, pour la reprendre sur un autre appareil |
+| Fichier                                          | Écrit par | Rôle                                                      |
+| ------------------------------------------------ | --------- | --------------------------------------------------------- |
+| `Suivi/seance-prochaine.json`                    | le prof   | Séance à jouer : exercices et questions                   |
+| `Suivi/debriefs/<date>-<séance>-<appareil>.json` | l'appli   | Un fichier par séance jouée                               |
+| `Suivi/retours/<date>-<séance>.md`               | le prof   | Bilan de la séance                                        |
+| `Suivi/journal.md`, `Suivi/etat-actuel.md`       | le prof   | Journal et état du suivi                                  |
+| `Suivi/en-cours.json`                            | l'appli   | Séance commencée, pour la reprendre sur un autre appareil |
 
 Chaque fichier n'a qu'un seul auteur : aucun conflit de synchronisation possible en usage normal.
 
@@ -47,7 +47,11 @@ Il suffit de lui donner cette adresse : https://github.com/v2ashome/vias-music-l
 ```bash
 npm ci
 npm run dev      # serveur local
-npm run build    # version de production dans dist/
+npm test         # tests automatiques (Vitest)
+npm run lint     # vérification du code (ESLint)
+npm run format   # mise en forme (Prettier)
+npm run check    # tout ce que vérifie la CI : lint, forme, tests, build
 ```
 
-Svelte 5, Vite, vite-plugin-pwa. Mise en ligne automatique sur GitHub Pages à chaque modification de `main`.
+Svelte 5, Vite, vite-plugin-pwa. Chaque modification passe par une pull request vérifiée automatiquement (workflow « Vérifications »), puis la mise en ligne sur GitHub Pages se fait à chaque modification de `main`, seulement si les vérifications passent.
+Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour les conventions et [CHANGELOG.md](CHANGELOG.md) pour l'historique des versions.
