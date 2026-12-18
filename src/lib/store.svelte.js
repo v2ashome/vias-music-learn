@@ -29,7 +29,12 @@ export async function loadState() {
   const saved = await get(KEY);
   if (saved) {
     const base = initial();
-    app.data = { ...base, ...saved, config: { ...base.config, ...saved.config }, prefs: { ...base.prefs, ...saved.prefs } };
+    app.data = {
+      ...base,
+      ...saved,
+      config: { ...base.config, ...saved.config },
+      prefs: { ...base.prefs, ...saved.prefs },
+    };
   }
   if (app.data.current) app.screen = app.data.current.screen || 'home';
   app.ready = true;
@@ -49,23 +54,4 @@ export function go(screen) {
   }
 }
 
-export function today() {
-  const d = new Date();
-  const p = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
-
-/** Série de jours consécutifs joués, jusqu'à aujourd'hui ou hier. */
-export function streak(dates) {
-  const set = new Set(dates);
-  const d = new Date();
-  const key = (x) => x.toISOString().slice(0, 10);
-  const local = (x) => new Date(x.getTime() - x.getTimezoneOffset() * 60000);
-  let n = 0;
-  if (!set.has(key(local(d)))) d.setDate(d.getDate() - 1);
-  while (set.has(key(local(d)))) {
-    n++;
-    d.setDate(d.getDate() - 1);
-  }
-  return n;
-}
+export { today, streak } from './dates.js';

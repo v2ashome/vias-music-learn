@@ -10,6 +10,7 @@
 <main class="main">
   {#if r}
     <div class="quiet small">Retour du prof · {last.id}</div>
+    <!-- eslint-disable-next-line svelte/no-at-html-tags -- renderMarkdown échappe tout le texte (voir tests/markdown.test.js) -->
     <div class="card md">{@html renderMarkdown(r.text)}</div>
   {:else}
     <h1>Pas encore de retour</h1>

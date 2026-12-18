@@ -13,7 +13,9 @@ export async function keepScreenOn(on) {
       await lock.release();
       lock = null;
     }
-  } catch { /* non disponible : sans gravité */ }
+  } catch {
+    /* non disponible : sans gravité */
+  }
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && wanted) keepScreenOn(true);
@@ -21,7 +23,11 @@ document.addEventListener('visibilitychange', () => {
 
 /** Signal discret de fin d'exercice : deux bips doux et une vibration. */
 export function endSignal() {
-  try { navigator.vibrate?.([200, 120, 200]); } catch { /* rien */ }
+  try {
+    navigator.vibrate?.([200, 120, 200]);
+  } catch {
+    /* rien */
+  }
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     [0, 0.35].forEach((t) => {
@@ -36,7 +42,9 @@ export function endSignal() {
       o.stop(ctx.currentTime + t + 0.32);
     });
     setTimeout(() => ctx.close(), 1200);
-  } catch { /* rien */ }
+  } catch {
+    /* rien */
+  }
 }
 
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
