@@ -1,7 +1,7 @@
 <script>
   import { onMount } from 'svelte';
-  import { app, loadState, go } from './lib/store.svelte.js';
-  import { net, startAutoSync, sync, configured } from './lib/sync.svelte.js';
+  import { app, loadState, go, profil } from './lib/store.svelte.ts';
+  import { net, startAutoSync, sync, configured } from './lib/sync.svelte.ts';
   import Home from './screens/Home.svelte';
   import Ressenti from './screens/Ressenti.svelte';
   import Exercice from './screens/Exercice.svelte';
@@ -11,6 +11,10 @@
   import Retour from './screens/Retour.svelte';
   import Journal from './screens/Journal.svelte';
   import Reglages from './screens/Reglages.svelte';
+  import Instruments from './screens/Instruments.svelte';
+  import ProfilCreer from './screens/ProfilCreer.svelte';
+  import Progression from './screens/Progression.svelte';
+  import IA from './screens/IA.svelte';
 
   const screens = {
     home: Home,
@@ -22,6 +26,10 @@
     retour: Retour,
     journal: Journal,
     reglages: Reglages,
+    instruments: Instruments,
+    profil: ProfilCreer,
+    progression: Progression,
+    ia: IA,
   };
   const Screen = $derived(screens[app.screen] || Home);
 
@@ -31,12 +39,12 @@
   });
 
   $effect(() => {
-    document.documentElement.dataset.theme = app.data.prefs.theme;
-    document.documentElement.dataset.tab = app.data.prefs.tabSize;
+    document.documentElement.dataset.theme = app.root.prefs.theme;
+    document.documentElement.dataset.tab = app.root.prefs.tabSize;
   });
 
   const status = $derived.by(() => {
-    const waiting = app.data.outbox.length;
+    const waiting = profil()?.outbox.length ?? 0;
     if (!configured()) return { color: 'var(--quiet)', label: 'Non connecté' };
     if (!net.online)
       return { color: 'var(--quiet)', label: waiting ? `Hors ligne · ${waiting} en attente` : 'Hors ligne' };

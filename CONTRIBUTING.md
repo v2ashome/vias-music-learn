@@ -13,9 +13,9 @@ Projet personnel, ouvert en lecture. Les suggestions sont bienvenues sous forme 
 ## Façon de travailler
 
 1. Une branche par modification, puis une _pull request_ vers `main`.
-2. La CI (« Vérifications ») doit passer : ESLint, Prettier, Vitest, build. En local : `npm run check`.
-3. Toute logique hors affichage (calculs, formats, synchro) va dans `src/lib/` sous forme de fonctions pures, avec des tests dans `tests/`.
-4. Si le format des données change : mettre à jour le README, `MANUEL-IA.md` (un test vérifie que ses exemples correspondent au code) et `Suivi/APPLI.md` du dépôt de suivi.
+2. La CI (« Vérifications ») doit passer : ESLint, Prettier, TypeScript, Vitest, build. En local : `npm run check`.
+3. Toute logique hors affichage (calculs, formats, synchro) va dans `src/lib/` sous forme de fonctions pures, avec des tests dans `tests/`. Les nouveaux modules sont écrits en TypeScript ; les anciens `.js` sont convertis quand on les modifie.
+4. Si le format des données change : mettre à jour `src/lib/types.ts`, le README, `MANUEL-IA.md` (des tests vérifient que ses exemples correspondent au code) et `Suivi/APPLI.md` du dépôt de suivi.
 5. Ajouter une ligne dans `CHANGELOG.md` sous « Non publié ».
 
 ## Conventions

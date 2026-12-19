@@ -1,9 +1,9 @@
 <script>
-  import { app, go } from '../lib/store.svelte.js';
-  import { retourFor } from '../lib/session.js';
+  import { go, inst } from '../lib/store.svelte.ts';
+  import { retourFor } from '../lib/session.ts';
   import { renderMarkdown } from '../lib/markdown.js';
 
-  const last = $derived(app.data.sent.at(-1));
+  const last = $derived(inst()?.sent.at(-1));
   const r = $derived(last ? retourFor(last.id) : null);
 </script>
 

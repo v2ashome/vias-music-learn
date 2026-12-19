@@ -1,26 +1,38 @@
 import { describe, expect, it } from 'vitest';
-import { buildDebrief, debriefPath, findRetour } from '../src/lib/debrief.js';
+import type { Seance, SeanceEnCours } from '../src/lib/types.ts';
+import { buildDebrief, debriefName, findRetour } from '../src/lib/debrief.ts';
 
-const seance = {
+const champs = { cordes: 'Mi', frettes: '1', doigts: '1', objectif: 'net' };
+const seance: Seance = {
+  format: 1,
   id: 'R2',
   instrument: 'Guitare folk',
   exercices: [
-    { num: 1, titre: 'A', duree_min: 3 },
-    { num: 2, titre: 'B', duree_min: 4, mesure: 'Changements propres en 1 min', metronome: { bpm: 60 } },
+    { num: 1, titre: 'A', duree_min: 3, ...champs },
+    { num: 2, titre: 'B', duree_min: 4, ...champs, mesure: 'Changements propres en 1 min', metronome: { bpm: 60 } },
   ],
   questions: [
     { question: 'Q1', reponse: 'Do' },
     { question: 'Q2', reponse: 'Mi' },
   ],
 };
-const current = {
+const current: SeanceEnCours = {
+  exIndex: 0,
+  timer: { left: 0, endAt: null },
   seanceId: 'R2',
   debut: '2026-12-20T18:00:00.000Z',
   ressenti: { fatigue: 2, tension: 4, note: 'tendu' },
   douleur: true,
   exercices: [
-    { joueS: 200, texte: 'net', mesure: '', difficulte: true, metro: { used: false, lastBpm: 70, mesure: '4/4' } },
-    { joueS: 0, texte: '', mesure: '', difficulte: false, metro: { used: true, lastBpm: 66, mesure: '3/4' } },
+    {
+      num: 1,
+      joueS: 200,
+      texte: 'net',
+      mesure: '',
+      difficulte: true,
+      metro: { used: false, lastBpm: 70, mesure: '4/4' },
+    },
+    { num: 2, joueS: 0, texte: '', mesure: '', difficulte: false, metro: { used: true, lastBpm: 66, mesure: '3/4' } },
   ],
   questions: [{ reponse: 'Do' }],
 };
@@ -75,9 +87,9 @@ describe('buildDebrief', () => {
   });
 });
 
-describe('debriefPath', () => {
+describe('debriefName', () => {
   it('suit le format du dépôt de suivi', () => {
-    expect(debriefPath('2026-12-20', 'R2', 'x9y8')).toBe('Suivi/debriefs/2026-12-20-R2-x9y8.json');
+    expect(debriefName('2026-12-20', 'R2', 'x9y8')).toBe('2026-12-20-R2-x9y8.json');
   });
 });
 

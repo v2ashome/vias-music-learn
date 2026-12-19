@@ -1,9 +1,9 @@
 <script>
-  import { app, go } from '../lib/store.svelte.js';
-  import { touch, finishSession } from '../lib/session.js';
+  import { go, inst } from '../lib/store.svelte.ts';
+  import { touch, finishSession } from '../lib/session.ts';
 
-  const s = $derived(app.data.seance);
-  const c = $derived(app.data.current);
+  const s = $derived(inst()?.seance);
+  const c = $derived(inst()?.current);
   let sending = $state(false);
   async function finish() {
     sending = true;

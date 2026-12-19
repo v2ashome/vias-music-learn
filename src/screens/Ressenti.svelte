@@ -1,8 +1,8 @@
 <script>
-  import { app, go } from '../lib/store.svelte.js';
-  import { touch } from '../lib/session.js';
+  import { go, inst } from '../lib/store.svelte.ts';
+  import { touch } from '../lib/session.ts';
 
-  const c = $derived(app.data.current);
+  const c = $derived(inst()?.current);
   const levels = [1, 2, 3, 4, 5];
   function pick(key, n) {
     c.ressenti[key] = n;

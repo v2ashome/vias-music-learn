@@ -1,8 +1,8 @@
 <script>
-  import { app, go } from '../lib/store.svelte.js';
-  import { net } from '../lib/sync.svelte.js';
-  const last = $derived(app.data.sent.at(-1));
-  const waiting = $derived(last && app.data.outbox.some((o) => o.path === last.path));
+  import { go, inst, profil } from '../lib/store.svelte.ts';
+  import { net } from '../lib/sync.svelte.ts';
+  const last = $derived(inst()?.sent.at(-1));
+  const waiting = $derived(last && profil()?.outbox.some((o) => o.path === last.path));
 </script>
 
 <main class="main">

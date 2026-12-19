@@ -18,15 +18,15 @@ describe('base64 UTF-8', () => {
 
 describe('makeClient', () => {
   afterEach(() => vi.unstubAllGlobals());
-  const reply = (status, body) =>
+  const reply = (status: number, body: unknown) =>
     Promise.resolve({ status, ok: status < 400, statusText: 'x', json: () => Promise.resolve(body) });
   const gh = () => makeClient({ owner: 'o', repo: 'r', token: 'T' });
 
   it('lit un fichier et envoie la clé seulement à api.github.com', async () => {
-    const f = vi.fn(() => reply(200, { content: b64encode('{"id":"R1"}'), sha: 'abc' }));
+    const f = vi.fn((..._a: any[]) => reply(200, { content: b64encode('{"id":"R1"}'), sha: 'abc' }));
     vi.stubGlobal('fetch', f);
     expect(await gh().readFile('Suivi/séance.json')).toEqual({ text: '{"id":"R1"}', sha: 'abc' });
-    const [url, init] = f.mock.calls[0];
+    const [url, init] = f.mock.calls[0] as [string, RequestInit & { headers: Record<string, string> }];
     expect(url).toBe('https://api.github.com/repos/o/r/contents/Suivi/s%C3%A9ance.json?ref=main');
     expect(init.headers.Authorization).toBe('Bearer T');
     expect(init.cache).toBe('no-store');
@@ -39,12 +39,12 @@ describe('makeClient', () => {
   });
 
   it('envoie le sha pour remplacer un fichier, pas pour en créer un', async () => {
-    const f = vi.fn(() => reply(201, {}));
+    const f = vi.fn((..._a: any[]) => reply(201, {}));
     vi.stubGlobal('fetch', f);
     await gh().writeFile('a.json', 'é', 'm');
     await gh().writeFile('a.json', 'é', 'm', 's1');
-    const b1 = JSON.parse(f.mock.calls[0][1].body);
-    const b2 = JSON.parse(f.mock.calls[1][1].body);
+    const b1 = JSON.parse(f.mock.calls[0][1].body as string);
+    const b2 = JSON.parse(f.mock.calls[1][1].body as string);
     expect(b1).toEqual({ message: 'm', content: b64encode('é'), branch: 'main' });
     expect(b2.sha).toBe('s1');
     expect(f.mock.calls[0][1].method).toBe('PUT');

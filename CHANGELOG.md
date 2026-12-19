@@ -4,6 +4,24 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ## Non publié
 
+## 2.0.0 — 2026-12-19
+
+Nouveau format du dépôt de suivi (incompatible avec la 1.x) : un dossier par instrument.
+
+### Ajouté
+
+- Profils : plusieurs personnes sur un même appareil, chacune avec son dépôt privé et sa clé.
+- Instruments : un suivi séparé par instrument (`Suivi/<instrument>/`), liste dans `Suivi/profil.json`. Création du profil et ajout d'un instrument depuis l'appli.
+- Écran « Progression » par instrument : séances, temps de pratique, série, notes justes, douleurs signalées, évolution des mesures et des tempos de chaque exercice.
+- Écran « Avec ton IA » : copie un message complet pour n'importe quelle IA (état du suivi, journal, séance, débriefs à commenter, dernier bilan, consignes) et enregistre sa réponse (bilan, séance, état, journal) après vérification.
+- Vérification des séances reçues (champs obligatoires, métronome, questions) avant affichage.
+- TypeScript progressif, vérification des types dans la CI.
+
+### Modifié
+
+- La configuration 1.x devient automatiquement le premier profil ; une séance commencée est conservée.
+- `MANUEL-IA.md` : nouveaux chemins, profil, mise en place par l'appli, mode copier/coller.
+
 ## 1.1.1 — 2026-12-19
 
 ### Ajouté

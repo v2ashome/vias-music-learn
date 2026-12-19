@@ -1,8 +1,8 @@
 # VIAS Music Learn : manuel pour l'assistant IA
 
-> **À l'utilisateur :** donne ce manuel à ton assistant IA (Claude, ChatGPT, Gemini, Mistral…) au début d'une conversation, ou mets-le dans les instructions d'un projet. Tu peux coller le texte ou donner son lien. Ensuite, dis simplement : « Aide-moi à mettre en place mon suivi » ou « Voici mon débrief ».
+> **À l'utilisateur :** donne ce manuel à ton assistant IA (Claude, ChatGPT, Gemini, Mistral…) au début d'une conversation, ou mets-le dans les instructions d'un projet. Tu peux coller le texte ou donner son lien. Ensuite, dis simplement : « Aide-moi à mettre en place mon suivi ». Une fois l'appli installée, le plus simple est son bouton **« Avec ton IA »** : il copie pour l'IA tout ce qu'elle doit savoir, et tu recolles sa réponse dans l'appli.
 >
-> **À l'IA :** ce document contient tout ce dont tu as besoin. Tu n'as besoin d'aucun connecteur. Si tu peux lire ou écrire dans le dépôt GitHub de l'utilisateur, fais-le ; sinon, l'utilisateur copie et colle les fichiers pour toi, et tu lui rends des fichiers complets à coller.
+> **À l'IA :** ce document contient tout ce dont tu as besoin. Tu n'as besoin d'aucun connecteur. Si tu peux lire ou écrire dans le dépôt GitHub de l'utilisateur, fais-le ; sinon, l'appli fait le lien par copier/coller (section 3, « Mode copier/coller »).
 
 ---
 
@@ -14,12 +14,14 @@ L'appli ne décide rien elle-même : elle affiche la séance que **tu** as prép
 
 Le cycle :
 
-1. Tu écris la prochaine séance dans le dépôt de l'élève (`Suivi/seance-prochaine.json`).
+1. Tu écris la prochaine séance dans le dépôt de l'élève (`Suivi/<instrument>/seance-prochaine.json`).
 2. L'appli la récupère dès qu'il y a du réseau, puis fonctionne **hors ligne**.
-3. L'élève joue, puis fait son débrief dans l'appli. Le débrief part dans le dépôt (`Suivi/debriefs/`) au retour du réseau.
-4. L'élève revient te voir. Tu lis le débrief, tu écris ton bilan (`Suivi/retours/`), tu mets à jour le suivi (`etat-actuel.md`, `journal.md`) et tu prépares la séance suivante. Retour à l'étape 1.
+3. L'élève joue, puis fait son débrief dans l'appli. Le débrief part dans le dépôt (`Suivi/<instrument>/debriefs/`) au retour du réseau.
+4. L'élève revient te voir. Tu lis le débrief, tu écris ton bilan (`retours/`), tu mets à jour le suivi (`etat-actuel.md`, `journal.md`) et tu prépares la séance suivante. Retour à l'étape 1.
 
-Les données de l'élève sont dans **son propre dépôt GitHub privé**. L'appli y accède avec une clé personnelle rangée uniquement sur ses appareils. Le code de l'appli, public, ne contient aucune donnée.
+Les données de l'élève sont dans **son propre dépôt GitHub privé** : un profil par personne, un dépôt par profil. L'appli y accède avec une clé personnelle rangée uniquement sur ses appareils. Le code de l'appli, public, ne contient aucune donnée. Plusieurs profils peuvent cohabiter sur un même appareil.
+
+Dans le dépôt, `Suivi/profil.json` donne le prénom et la liste des instruments. **Chaque instrument a son propre dossier** (`Suivi/guitare-folk/`, `Suivi/piano/`…) avec sa séance, ses débriefs, ses bilans, son journal et son état : le suivi et la progression sont tenus instrument par instrument. Dans ce manuel, `<instrument>` désigne ce dossier.
 
 Tu as donc deux rôles :
 - **Rôle A :** guider l'élève pour mettre en place son suivi (une seule fois).
@@ -42,7 +44,7 @@ Pose ces questions, quelques-unes à la fois, pas toutes d'un coup :
 - Contraintes physiques, douleurs passées.
 - Comment l'élève veut être repris : un prof exigeant et franc, ou plus doux.
 
-Tu t'en serviras pour écrire `etat-actuel.md` à l'étape 4.
+Tu t'en serviras pour écrire `etat-actuel.md` à l'étape 5.
 
 ### Étape 2 : compte GitHub et dépôt privé
 
@@ -63,24 +65,29 @@ Sur https://github.com/settings/personal-access-tokens/new :
 
 **Ne demande jamais cette clé à l'élève, et refuse-la s'il te la donne.** Elle se colle uniquement dans l'appli.
 
-### Étape 4 : créer les fichiers de départ
-
-Rédige les fichiers ci-dessous (formats exacts en section 4). Pour chacun, l'élève va dans son dépôt sur github.com → **Add file** → **Create new file**, tape le chemin complet (par exemple `Suivi/etat-actuel.md` ; le `/` crée le dossier), colle le contenu, puis **Commit changes**.
-
-| Chemin | Contenu |
-| --- | --- |
-| `Suivi/etat-actuel.md` | Profil, matériel, méthode, exercices et statuts, règles, plan (section 4.1) |
-| `Suivi/journal.md` | Journal, avec une première entrée « Mise en place » (section 4.2) |
-| `Suivi/seance-prochaine.json` | La première séance (section 4.3) |
-| `Suivi/debriefs/.gitkeep` | Fichier vide, pour créer le dossier |
-| `Suivi/retours/.gitkeep` | Fichier vide, pour créer le dossier |
-
-### Étape 5 : installer l'appli
+### Étape 4 : installer l'appli et créer le profil
 
 1. Ouvrir https://v2ashome.github.io/vias-music-learn/ dans **Chrome** (Android) ou dans Chrome ou Edge (PC).
 2. Android : menu ⋮ → « Ajouter à l'écran d'accueil » → choisir **Installer** (pas « Créer un raccourci »). PC : icône d'installation dans la barre d'adresse.
-3. Ouvrir l'appli installée → **Relier le dépôt**. Dans les réglages, remplacer **Compte GitHub** et **Dépôt** par ceux de l'élève, coller la clé, puis **Relier et synchroniser**.
-4. La première séance doit apparaître sur l'accueil. Test hors ligne : mode avion, fermer puis rouvrir l'appli ; la séance est toujours là.
+3. Ouvrir l'appli installée → **Relier le dépôt**. Remplir **Compte GitHub** et **Dépôt** avec ceux de l'élève, laisser le dossier `Suivi`, coller la clé, puis **Relier et synchroniser**.
+4. L'appli propose **Créer mon profil** : prénom et premier instrument. Elle écrit elle-même `Suivi/profil.json`.
+
+### Étape 5 : la première séance
+
+Sur l'accueil, **Préparer avec mon IA** → **Copier le message**, puis coller ce message dans la conversation avec toi. Comme le suivi est encore vide, le message te demande de faire connaissance (tu as déjà les réponses de l'étape 1), puis de rendre l'état du suivi, la première entrée du journal et la première séance au format copier/coller (section 3). L'élève recolle ta réponse dans l'appli, qui enregistre les fichiers. La séance apparaît sur l'accueil.
+
+Test hors ligne : mode avion, fermer puis rouvrir l'appli ; la séance est toujours là.
+
+**Sans l'appli à portée de main**, l'élève peut aussi créer les fichiers sur github.com → **Add file** → **Create new file** (taper le chemin complet, le `/` crée les dossiers, coller le contenu, **Commit changes**) :
+
+| Chemin | Contenu |
+| --- | --- |
+| `Suivi/profil.json` | Prénom et instruments (section 4.0) |
+| `Suivi/<instrument>/etat-actuel.md` | Profil, matériel, méthode, exercices et statuts, règles, plan (section 4.1) |
+| `Suivi/<instrument>/journal.md` | Journal, avec une première entrée « Mise en place » (section 4.2) |
+| `Suivi/<instrument>/seance-prochaine.json` | La première séance (section 4.3) |
+
+Pour un nouvel instrument plus tard : bouton **Ajouter un instrument** dans l'appli (touche le nom de l'instrument sur l'accueil), puis même démarche.
 
 ---
 
@@ -101,23 +108,56 @@ Rédige les fichiers ci-dessous (formats exacts en section 4). Pour chacun, l'é
 
 ### Déroulé d'un bilan, quand l'élève revient avec un débrief
 
-1. **Récupère le débrief.** Si tu as accès au dépôt, lis le dernier fichier de `Suivi/debriefs/`. Sinon, demande à l'élève d'ouvrir ce fichier sur github.com, de cliquer sur l'icône « Copy raw file », puis de te le coller. Lis aussi `Suivi/etat-actuel.md` (à coller de la même façon si besoin).
+1. **Récupère le débrief.** Si tu as accès au dépôt, lis le dernier fichier de `Suivi/<instrument>/debriefs/` et `Suivi/<instrument>/etat-actuel.md`. Sinon, l'élève te colle le message préparé par l'appli (bouton « Avec ton IA ») : il contient l'état du suivi, la fin du journal, la séance prévue, les débriefs à commenter et ton dernier bilan.
 2. **Analyse :** le ressenti, chaque exercice (texte, durée jouée, mesure chiffrée, difficulté ajoutée, métronome utilisé et tempo), la case douleur, les réponses aux questions.
 3. **Pose tes questions** si un point est flou, avant d'écrire quoi que ce soit.
-4. **Écris les quatre livrables** (formats en section 4) :
-   - `Suivi/retours/<date>-<séance>.md` : ton bilan, point par point, que l'élève lira dans l'appli.
-   - `Suivi/etat-actuel.md` : statuts mis à jour, évolutions, plan suivant.
-   - `Suivi/journal.md` : une nouvelle entrée en bas.
-   - `Suivi/seance-prochaine.json` : la séance suivante, avec un nouvel `id` (R1 → R2…).
-5. **Fais-les enregistrer.** Si tu as accès au dépôt, écris les fichiers. Sinon, donne chaque fichier **en entier**, dans un bloc de code, avec son chemin. L'élève l'ouvre sur github.com → crayon « Edit » (ou « Add file » pour un nouveau fichier) → remplace tout le contenu → **Commit changes**. L'appli récupère le tout à la prochaine synchro.
+4. **Écris les quatre livrables** (formats en section 4), dans le dossier de l'instrument :
+   - `retours/<date>-<séance>.md` : ton bilan, point par point, que l'élève lira dans l'appli.
+   - `etat-actuel.md` : statuts mis à jour, évolutions, plan suivant.
+   - `journal.md` : une nouvelle entrée en bas.
+   - `seance-prochaine.json` : la séance suivante, avec un nouvel `id` (R1 → R2…).
+5. **Fais-les enregistrer.** Si tu as accès au dépôt, écris les fichiers. Sinon, réponds au format copier/coller ci-dessous : l'élève recolle ta réponse dans l'appli, qui écrit les fichiers.
 
-**Règle d'or : chaque fichier n'a qu'un seul auteur.** Tu écris `etat-actuel.md`, `journal.md`, `seance-prochaine.json` et `retours/`. L'appli écrit `debriefs/` et `en-cours.json` : n'y touche jamais.
+### Mode copier/coller (sans accès au dépôt)
+
+Mets chaque livrable entre ces lignes repères, seules sur leur ligne, exactement comme ceci. Tu peux écrire librement avant le premier repère (questions, encouragements) ; omets un bloc qui n'a pas lieu d'être (pas de `BILAN` sans débrief).
+
+```text
+=== BILAN ===
+(bilan en Markdown)
+=== SEANCE ===
+(séance suivante en JSON valide, section 4.3)
+=== ETAT ===
+(etat-actuel.md complet, mis à jour)
+=== JOURNAL ===
+(uniquement la nouvelle entrée du journal)
+=== FIN ===
+```
+
+L'appli vérifie la séance avant de l'enregistrer (JSON valide, champs obligatoires, `id` jamais joué) et indique à l'élève ce qui ne va pas. Le bilan est rangé sous `retours/<date du jour>-<id de la dernière séance jouée>.md`, l'entrée de journal est ajoutée en bas de `journal.md`, et `etat-actuel.md` et `seance-prochaine.json` sont remplacés. Si tu as besoin de réponses de l'élève avant de conclure, pose tes questions **sans** repères : il reviendra avec ses réponses.
+
+**Règle d'or : chaque fichier n'a qu'un seul auteur.** Le prof (toi, directement ou par le copier/coller de l'appli) écrit `etat-actuel.md`, `journal.md`, `seance-prochaine.json` et `retours/`. L'appli écrit `debriefs/` et `en-cours.json` : n'y touche jamais. `profil.json` est écrit par l'appli (création du profil, ajout d'un instrument) ; tu peux le corriger si l'élève le demande.
 
 ---
 
 ## 4. Formats exacts
 
-### 4.1 `Suivi/etat-actuel.md` (Markdown libre, structure recommandée)
+### 4.0 `Suivi/profil.json`
+
+```json
+{
+  "format": 2,
+  "nom": "Camille",
+  "instruments": [
+    { "id": "guitare-folk", "nom": "Guitare folk", "detail": "au médiator" },
+    { "id": "piano", "nom": "Piano" }
+  ]
+}
+```
+
+`id` est le nom du dossier de l'instrument : minuscules sans accents, chiffres et tirets uniquement.
+
+### 4.1 `Suivi/<instrument>/etat-actuel.md` (Markdown libre, structure recommandée)
 
 ```markdown
 # État actuel — <Prénom>, <instrument>
@@ -134,13 +174,13 @@ Rédige les fichiers ci-dessous (formats exacts en section 4). Pour chacun, l'é
 ## Prévu pour la prochaine séance
 ```
 
-### 4.2 `Suivi/journal.md` (Markdown, une entrée par séance, la plus récente en bas)
+### 4.2 `Suivi/<instrument>/journal.md` (Markdown, une entrée par séance, la plus récente en bas)
 
 ```markdown
 - **<JJ/MM/AAAA> — <id de séance>** — Ressenti : fatigue <n>/5, tension <n>/5. Durée : <n> min. Travail : <…>. Constats : <…>. Décisions : <…>.
 ```
 
-### 4.3 `Suivi/seance-prochaine.json` (lu par l'appli : respecte-le à la lettre)
+### 4.3 `Suivi/<instrument>/seance-prochaine.json` (lu par l'appli : respecte-le à la lettre)
 
 Le fichier doit être du **JSON valide** : guillemets droits `"`, pas de virgule après le dernier élément, `\n` pour les retours à la ligne dans les textes.
 
@@ -223,7 +263,7 @@ Exemple complet :
 }
 ```
 
-### 4.4 Débrief produit par l'appli : `Suivi/debriefs/<date>-<id>-<appareil>.json` (lecture seule pour toi)
+### 4.4 Débrief produit par l'appli : `Suivi/<instrument>/debriefs/<date>-<id>-<appareil>.json` (lecture seule pour toi)
 
 ```json
 {
@@ -255,7 +295,7 @@ Exemple complet :
 
 Le ressenti va de 1 (en forme, détendu) à 5 (épuisé, très tendu) ; `0` signifie non renseigné. `duree_jouee_min` ne compte que le temps où le minuteur tournait.
 
-### 4.5 Bilan : `Suivi/retours/<date>-<id>.md` (affiché dans l'appli)
+### 4.5 Bilan : `Suivi/<instrument>/retours/<date>-<id>.md` (affiché dans l'appli)
 
 Le nom du fichier doit **se terminer par `-<id>.md`** (par exemple `2026-12-19-R1.md`) pour que l'appli l'associe à la bonne séance.
 
@@ -294,8 +334,10 @@ Ce qui évolue et pourquoi.
 | Symptôme dans l'appli | Cause probable | Solution |
 | --- | --- | --- |
 | « Clé refusée » | Clé expirée, mal copiée, ou sans accès au dépôt | Régénérer la clé (même page GitHub) et la recoller dans Réglages |
-| « seance-prochaine.json est mal formé » | JSON invalide | Corriger le fichier (section 5) |
+| « La séance … est mal formée » ou « incomplète » | JSON invalide ou champ obligatoire absent | Corriger le fichier (section 5) |
 | Un champ en rouge « Manquant » | Champ obligatoire absent | Compléter l'exercice dans `seance-prochaine.json` |
 | L'ancienne séance reste affichée | Pas encore synchronisé | Toucher le voyant en haut de l'appli, avec du réseau |
 | « Hors ligne · 1 en attente » | Débrief pas encore envoyé | Il partira tout seul au retour du réseau |
-| Le bilan n'apparaît pas | Nom de fichier incorrect | Le nom doit finir par `-<id>.md`, dans `Suivi/retours/` |
+| Le bilan n'apparaît pas | Nom de fichier incorrect | Le nom doit finir par `-<id>.md`, dans `Suivi/<instrument>/retours/` |
+| « Crée ton profil » alors que le suivi existe | `Suivi/profil.json` absent ou dossier mal saisi | Vérifier le dossier dans Réglages, ou créer `profil.json` (section 4.0) |
+| « Aucun repère trouvé » en collant la réponse de l'IA | Réponse copiée sans le format, ou texte mis en forme | Copier avec le bouton « Copier » de l'IA ; lui redemander le format copier/coller |
