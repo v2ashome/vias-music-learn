@@ -10,6 +10,7 @@ export interface Point {
 
 export interface SuiviExercice {
   titre: string;
+  /** Nombre de fois où l'exercice a été joué (refaire compte deux fois, sauter ne compte pas). */
   fois: number;
   minutes: number;
   /** Intitulé de la mesure demandée par le prof (la plus récente). */
@@ -62,7 +63,9 @@ export function progression(debriefs: Debrief[], now: Date = new Date()): Progre
       s.titre = e.titre;
       s.derniereSeance = rang;
       s.num = Number(e.num) || 0;
-      s.fois++;
+      // Passages : absent dans les débriefs 2.0 ; 0 = exercice sauté.
+      const passages = e.passages ?? ((Number(e.duree_jouee_min) || 0) > 0 ? 1 : 0);
+      s.fois += passages;
       s.minutes += Number(e.duree_jouee_min) || 0;
       if (e.difficulte_ajoutee) s.difficultesAjoutees++;
       if (typeof e.mesure_valeur === 'number') {

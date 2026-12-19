@@ -3,7 +3,7 @@ import { app, save, go, today, profil, inst } from './store.svelte.ts';
 import { sync, closeRemoteCurrent } from './sync.svelte.ts';
 import { buildDebrief, debriefName, findRetour } from './debrief.ts';
 import { instrumentPaths } from './paths.ts';
-import type { ExerciceSeance, SeanceEnCours } from './types.ts';
+import type { ExerciceSeance, Seance, SeanceEnCours } from './types.ts';
 
 export { REQUIRED_FIELDS as REQUIRED } from './debrief.ts';
 
@@ -26,7 +26,15 @@ export function touch() {
   save();
 }
 
-export function startSession(fromRemote?: SeanceEnCours) {
+/** Minuteur neuf pour l'exercice k. */
+const timerFor = (s: Seance, k: number) => ({
+  left: (Number(s.exercices[k]?.duree_min) || 0) * 60,
+  endAt: null,
+  startedAt: null,
+  compte: false,
+});
+
+export function startSession(fromRemote?: SeanceEnCours, startAt = 0) {
   const d = inst();
   if (!d) return;
   const s = d.seance;
@@ -38,8 +46,8 @@ export function startSession(fromRemote?: SeanceEnCours) {
       debut: new Date().toISOString(),
       screen: 'ressenti',
       ressenti: { fatigue: 0, tension: 0, note: '' },
-      exIndex: 0,
-      timer: { left: (s.exercices[0]?.duree_min || 0) * 60, endAt: null },
+      exIndex: startAt,
+      timer: timerFor(s, startAt),
       exercices: s.exercices.map((e) => ({
         num: e.num,
         joueS: 0,
@@ -47,6 +55,7 @@ export function startSession(fromRemote?: SeanceEnCours) {
         mesure: '',
         difficulte: false,
         metro: metroInit(e),
+        passages: 0,
       })),
       douleur: false,
       questions: (s.questions || []).map(() => ({ reponse: '', vue: false })),
@@ -54,6 +63,29 @@ export function startSession(fromRemote?: SeanceEnCours) {
   } else return;
   touch();
   go(d.current.screen || 'ressenti');
+}
+
+/** Va directement à l'exercice k (pour en choisir un, ou en refaire un). Le temps en cours est compté. */
+export function goToExercise(k: number) {
+  const d = inst();
+  const c = d?.current;
+  const s = d?.seance;
+  if (!c || !s || k < 0 || k >= s.exercices.length) return;
+  const t = c.timer;
+  if (t.endAt && t.startedAt) c.exercices[c.exIndex].joueS += Math.round((Date.now() - t.startedAt) / 1000);
+  c.exIndex = k;
+  c.timer = timerFor(s, k);
+  touch();
+  go('ex');
+}
+
+/** Démarre (ou relance) le minuteur ; compte un passage chaque fois que l'exercice est repris depuis le début. */
+export function countPassage() {
+  const c = inst()?.current;
+  if (!c || c.timer.compte) return;
+  const x = c.exercices[c.exIndex];
+  x.passages = (x.passages || 0) + 1;
+  c.timer.compte = true;
 }
 
 export function abandonSession() {

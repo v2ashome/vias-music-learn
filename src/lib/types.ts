@@ -57,6 +57,8 @@ export interface DebriefExercice {
   titre: string;
   duree_prevue_min: number;
   duree_jouee_min: number;
+  /** Nombre de fois où l'élève a lancé l'exercice depuis le début (2 = refait une fois). */
+  passages?: number;
   debrief: string;
   mesure?: string;
   mesure_valeur?: number | null;
@@ -88,13 +90,15 @@ export interface SeanceEnCours {
   majLe?: string;
   ressenti: { fatigue: number; tension: number; note: string };
   exIndex: number;
-  timer: { left: number; endAt: number | null; startedAt?: number | null };
+  timer: { left: number; endAt: number | null; startedAt?: number | null; compte?: boolean };
   exercices: {
     num: number;
     joueS: number;
     texte: string;
     mesure: string;
     difficulte: boolean;
+    /** Nombre de fois où l'exercice a été lancé depuis le début. */
+    passages?: number;
     metro?: { used?: boolean; lastBpm?: number | null; mesure?: string; [k: string]: unknown };
   }[];
   douleur: boolean;

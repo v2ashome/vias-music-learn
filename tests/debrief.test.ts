@@ -54,6 +54,13 @@ describe('buildDebrief', () => {
     expect(d.ressenti.note).toBe('tendu');
   });
 
+  it('compte les passages, et en déduit un pour les anciennes séances en cours', () => {
+    const c2 = { ...current, exercices: [{ ...current.exercices[0], passages: 2 }, current.exercices[1]] };
+    const d = buildDebrief({ seance, current: c2, device: 'a', date: 'd', fin: new Date() });
+    expect(d.exercices.map((e) => e.passages)).toEqual([2, 0]);
+    expect(build().exercices.map((e) => e.passages)).toEqual([1, 0]);
+  });
+
   it('arrondit le temps joué au dixième de minute', () => {
     expect(build().exercices[0].duree_jouee_min).toBe(3.3);
   });

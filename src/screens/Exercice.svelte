@@ -1,7 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { go, save, inst } from '../lib/store.svelte.ts';
-  import { touch, REQUIRED, metroInit } from '../lib/session.ts';
+  import { touch, REQUIRED, metroInit, goToExercise, countPassage } from '../lib/session.ts';
   import Metronome from '../components/Metronome.svelte';
   import { keepScreenOn, endSignal } from '../lib/device.js';
 
@@ -46,7 +46,11 @@
   }
   function toggle() {
     if (running) return stop(left);
-    if (done) t.left = (Number(e.duree_min) || 0) * 60;
+    if (done) {
+      t.left = (Number(e.duree_min) || 0) * 60;
+      t.compte = false;
+    }
+    countPassage();
     t.startedAt = Date.now();
     t.endAt = Date.now() + t.left * 1000;
     touch();
@@ -60,9 +64,7 @@
     if (running) stop(left);
     if (k < 0) return go('ressenti');
     if (k >= s.exercices.length) return go('debrief');
-    c.exIndex = k;
-    c.timer = { left: (Number(s.exercices[k].duree_min) || 0) * 60, endAt: null, startedAt: null };
-    touch();
+    goToExercise(k);
     save();
   }
 </script>
@@ -70,7 +72,20 @@
 {#if c && e}
   <main class="main">
     <div class="progress"><div style="width: {((i + 1) / s.exercices.length) * 100}%"></div></div>
-    <div class="quiet small">Exercice {i + 1} sur {s.exercices.length}{s.instrument ? ` · ${s.instrument}` : ''}</div>
+    <div class="row between" style="gap: 10px">
+      <label class="quiet small jump">
+        <span class="sr">Aller à l'exercice</span>
+        <select value={i} onchange={(ev) => moveTo(Number(ev.currentTarget.value))}>
+          {#each s.exercices as x, k (k)}
+            <option value={k}>Exercice {k + 1} sur {s.exercices.length} · {x.titre}</option>
+          {/each}
+        </select>
+      </label>
+      {#if c.exercices[i].passages > 1}<span class="small" style="color: var(--accent)">
+          {c.exercices[i].passages}e passage
+        </span>{/if}
+    </div>
+    {#if s.instrument}<div class="quiet small" style="margin-top: -10px">{s.instrument}</div>{/if}
     <h1>{e.titre || 'Titre manquant'}</h1>
     <div class="split">
       <div class="stack">
@@ -123,6 +138,26 @@
 {/if}
 
 <style>
+  .jump {
+    flex: 1;
+    min-width: 0;
+  }
+  .jump select {
+    width: 100%;
+    text-overflow: ellipsis;
+    min-height: 36px;
+    padding: 4px 8px;
+    font-size: 13px;
+    background: transparent;
+    color: var(--quiet);
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
   .progress {
     height: 6px;
     background: var(--line);
