@@ -280,6 +280,7 @@ Exemple complet :
       "titre": "Changements Mi mineur / La mineur",
       "duree_prevue_min": 4,
       "duree_jouee_min": 4.5,
+      "passages": 1,
       "debrief": "Le Lam sonne, mais le Si frise au début.",
       "mesure": "Changements propres en 1 minute",
       "mesure_valeur": 14,
@@ -293,7 +294,7 @@ Exemple complet :
 }
 ```
 
-Le ressenti va de 1 (en forme, détendu) à 5 (épuisé, très tendu) ; `0` signifie non renseigné. `duree_jouee_min` ne compte que le temps où le minuteur tournait.
+Le ressenti va de 1 (en forme, détendu) à 5 (épuisé, très tendu) ; `0` signifie non renseigné. `duree_jouee_min` ne compte que le temps où le minuteur tournait. `passages` indique combien de fois l'élève a lancé l'exercice depuis le début : il peut choisir un exercice directement et le refaire (2 = fait deux fois, 0 = sauté). Les exercices ne sont donc pas forcément joués dans l'ordre.
 
 ### 4.5 Bilan : `Suivi/<instrument>/retours/<date>-<id>.md` (affiché dans l'appli)
 

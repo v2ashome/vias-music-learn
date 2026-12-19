@@ -43,7 +43,9 @@
   </main>
   <nav class="bar">
     <button class="btn" onclick={() => go('home')}>‹</button>
-    <button class="btn primary" onclick={() => go('ex')}>Premier exercice</button>
+    <button class="btn primary" onclick={() => go('ex')}>
+      {c.exIndex ? `Exercice ${c.exIndex + 1} ›` : 'Premier exercice'}
+    </button>
   </nav>
 {/if}
 

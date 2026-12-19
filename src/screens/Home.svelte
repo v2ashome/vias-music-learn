@@ -1,7 +1,7 @@
 <script>
   import { app, go, streak, inst, profil, instrument } from '../lib/store.svelte.ts';
   import { net, sync, configured } from '../lib/sync.svelte.ts';
-  import { startSession, retourFor } from '../lib/session.ts';
+  import { startSession, retourFor, goToExercise } from '../lib/session.ts';
 
   const p = $derived(profil());
   const ins = $derived(instrument());
@@ -77,13 +77,18 @@
         <span>Série : <span style="color: var(--accent)">{days} jour{days > 1 ? 's' : ''}</span></span>
       </div>
       {#if s.note}<div class="card small">{s.note}</div>{/if}
+      <div class="quiet small" style="margin-bottom: -8px">Touche un exercice pour aller directement à lui.</div>
       <div class="card" style="padding: 4px 16px">
         {#each s.exercices as e, i (i)}
-          <div class="row" style="padding: 12px 0; border-bottom: 1px solid var(--line)">
+          <button
+            class="row exo"
+            onclick={() => (d?.current ? goToExercise(i) : startSession(undefined, i))}
+            aria-label="Faire l'exercice {e.num} : {e.titre}"
+          >
             <span class="num">{e.num}</span>
             <span style="flex: 1">{e.titre}</span>
-            <span class="quiet small">{e.duree_min} min</span>
-          </div>
+            <span class="quiet small">{e.duree_min} min ›</span>
+          </button>
         {/each}
         {#if s.questions?.length}
           <div class="row" style="padding: 12px 0">
@@ -176,6 +181,16 @@
 </nav>
 
 <style>
+  .exo {
+    width: 100%;
+    padding: 12px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: none;
+    color: inherit;
+    text-align: left;
+    font: inherit;
+  }
   .who {
     display: flex;
     align-items: center;

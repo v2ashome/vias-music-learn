@@ -4,6 +4,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ## Non publié
 
+## 2.2.0 — 2026-12-19
+
+### Ajouté
+
+- Choisir un exercice : toucher un exercice sur l'accueil démarre la séance (après le ressenti) ou la reprend directement à cet exercice. Pendant la séance, un menu en haut de l'exercice permet de sauter à n'importe quel autre.
+- Refaire un exercice : chaque lancement depuis le début compte un passage (« 2e passage » affiché). Le débrief transmet `passages` par exercice (0 = sauté, 2 = refait) ; la progression compte les passages.
+
 ## 2.1.0 — 2026-12-19
 
 ### Ajouté

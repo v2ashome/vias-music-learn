@@ -83,7 +83,7 @@ export function buildPrompt(c: Contexte): string {
     p.push('', `## Débrief${c.debriefs.length > 1 ? 's' : ''} à commenter`);
     for (const d of c.debriefs) p.push(bloc('json', JSON.stringify(d, null, 2)));
     p.push(
-      'Ressenti de 1 (en forme, détendu) à 5 (épuisé, très tendu), 0 = non renseigné. duree_jouee_min ne compte que le temps où le minuteur tournait.',
+      "Ressenti de 1 (en forme, détendu) à 5 (épuisé, très tendu), 0 = non renseigné. duree_jouee_min ne compte que le temps où le minuteur tournait ; passages = nombre de fois où l'exercice a été lancé depuis le début (0 = sauté, 2 = refait).",
     );
   }
   if (c.dernierBilan.trim()) p.push('', '## Ton dernier bilan', bloc('markdown', c.dernierBilan));

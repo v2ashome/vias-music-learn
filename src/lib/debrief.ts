@@ -36,6 +36,7 @@ export function buildDebrief({
         titre: e.titre,
         duree_prevue_min: e.duree_min,
         duree_jouee_min: Math.round((x.joueS / 60) * 10) / 10,
+        passages: x.passages ?? (x.joueS > 0 ? 1 : 0),
         debrief: x.texte,
         ...(e.mesure ? { mesure: e.mesure, mesure_valeur: x.mesure === '' ? null : Number(x.mesure) } : {}),
         difficulte_ajoutee: x.difficulte,

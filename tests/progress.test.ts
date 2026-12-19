@@ -63,6 +63,20 @@ describe('progression', () => {
   it('compte les notes justes sans tenir compte de la casse ni des questions sans réponse', () => {
     expect(pr.notes).toEqual({ justes: 2, total: 2 });
   });
+  it('compte les passages : refait = 2, sauté = 0', () => {
+    const p = progression([
+      deb('2026-12-22', 'R3', {
+        exercices: [
+          ex('Mim / Lam', null, null, { passages: 2 }),
+          ex('Araignée', null, null, { passages: 0, duree_jouee_min: 0 }),
+        ],
+      }),
+    ]);
+    expect(p.exercices.map((e) => [e.titre, e.fois])).toEqual([
+      ['Mim / Lam', 2],
+      ['Araignée', 0],
+    ]);
+  });
   it('affiche les exercices de la dernière séance en premier, dans leur ordre', () => {
     expect(pr.exercices.map((e) => e.titre)).toEqual(['Mim / Lam', 'Araignée']);
   });
