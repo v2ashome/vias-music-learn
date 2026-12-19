@@ -1,7 +1,8 @@
 <script>
   import { onMount } from 'svelte';
-  import { app, loadState, go, profil } from './lib/store.svelte.ts';
+  import { app, loadState, go, profil, inst } from './lib/store.svelte.ts';
   import { net, startAutoSync, sync, configured } from './lib/sync.svelte.ts';
+  import { maj, initUpdate, redemarrer } from './lib/update.svelte.ts';
   import Home from './screens/Home.svelte';
   import Ressenti from './screens/Ressenti.svelte';
   import Exercice from './screens/Exercice.svelte';
@@ -35,6 +36,7 @@
 
   onMount(async () => {
     await loadState();
+    initUpdate(() => !!inst()?.current);
     startAutoSync();
   });
 
@@ -66,6 +68,28 @@
         <span class="led" style="background: {status.color}"></span>{status.label}
       </button>
     </header>
+    {#if maj.prete && !inst()?.current}
+      <div class="maj" role="status">
+        <span>Nouvelle version prête</span>
+        <button class="btn sm" onclick={redemarrer}>Redémarrer</button>
+      </div>
+    {/if}
     <Screen />
   </div>
 {/if}
+
+<style>
+  .maj {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 20px;
+    padding: 8px 8px 8px 14px;
+    border-radius: 12px;
+    background: var(--accent-tint);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+</style>
