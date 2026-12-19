@@ -122,9 +122,33 @@
 </main>
 
 <nav class="bar home-bar">
-  <button class="btn" onclick={() => go('journal')} disabled={!ins}>Journal</button>
-  <button class="btn" onclick={() => go('progression')} disabled={!ins}>Progrès</button>
-  <button class="btn" onclick={() => go('reglages')} aria-label="Réglages">
+  <button class="btn ico" onclick={() => go('journal')} disabled={!ins}>
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      aria-hidden="true"
+    >
+      <path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z" /><path d="M8 9h8M8 13h6" />
+    </svg><span>Journal</span>
+  </button>
+  <button class="btn ico" onclick={() => go('progression')} disabled={!ins}>
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      aria-hidden="true"
+    >
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+    </svg><span>Progrès</span>
+  </button>
+  <button class="btn ico" onclick={() => go('reglages')}>
     <svg
       width="22"
       height="22"
@@ -137,7 +161,7 @@
       <circle cx="12" cy="12" r="3" /><path
         d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"
       />
-    </svg>
+    </svg><span>Réglages</span>
   </button>
   {#if d?.current}
     <button
@@ -185,11 +209,19 @@
     flex: none;
   }
   .home-bar {
-    gap: 8px;
-    padding-inline: 14px;
+    gap: 6px;
+    padding-inline: 12px;
   }
-  .home-bar :global(.btn:not(.primary)) {
-    padding: 0 12px;
+  .home-bar .ico {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 6px;
+    width: 58px;
+    flex: none;
+    font-size: 11px;
   }
   .home-bar :global(.btn.primary) {
     min-width: 0;

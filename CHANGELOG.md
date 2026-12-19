@@ -4,6 +4,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ## Non publié
 
+## 2.1.0 — 2026-12-19
+
+### Ajouté
+
+- Mises à jour : au lancement ou au retour sur l'appli, si une nouvelle version est prête et qu'aucune séance n'est en cours, l'appli redémarre seule. Sinon, un bandeau « Nouvelle version prête » propose de redémarrer. Jamais de rechargement pendant une séance. Vérification aussi toutes les 30 minutes.
+
+### Corrigé
+
+- Accueil en portrait : le texte du bouton orange (« Reprendre », « Commencer ») n'est plus coupé. Journal, Progrès et Réglages deviennent des boutons icône + libellé, plus compacts.
+
 ## 2.0.0 — 2026-12-19
 
 Nouveau format du dépôt de suivi (incompatible avec la 1.x) : un dossier par instrument.
