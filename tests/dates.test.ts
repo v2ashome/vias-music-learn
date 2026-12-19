@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { streak, today } from '../src/lib/dates.js';
+import { streak, today } from '../src/lib/dates.ts';
 
-const at = (s) => new Date(`${s}T21:30:00`); // soirée, heure locale
+const at = (s: string) => new Date(`${s}T21:30:00`); // soirée, heure locale
 
 describe('today', () => {
   it('donne la date locale AAAA-MM-JJ', () => {

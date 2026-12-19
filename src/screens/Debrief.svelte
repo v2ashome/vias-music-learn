@@ -1,10 +1,10 @@
 <script>
-  import { app, go } from '../lib/store.svelte.js';
-  import { touch } from '../lib/session.js';
+  import { go, inst } from '../lib/store.svelte.ts';
+  import { touch } from '../lib/session.ts';
   import { dictationAvailable, startDictation } from '../lib/device.js';
 
-  const s = $derived(app.data.seance);
-  const c = $derived(app.data.current);
+  const s = $derived(inst()?.seance);
+  const c = $derived(inst()?.current);
   let listening = $state(-1);
   let stopFn = null;
   let dictError = $state('');

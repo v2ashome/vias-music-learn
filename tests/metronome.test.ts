@@ -15,10 +15,10 @@ describe('beatsOf', () => {
 
 describe('makeTapper', () => {
   afterEach(() => vi.restoreAllMocks());
-  const tapAt = (times) => {
+  const tapAt = (times: number[]) => {
     const now = vi.spyOn(performance, 'now');
     const tap = makeTapper();
-    return times.map((t) => (now.mockReturnValue(t), tap()));
+    return times.map((t: number) => (now.mockReturnValue(t), tap()));
   };
   it('donne le tempo moyen des frappes', () => {
     expect(tapAt([0, 500, 1000, 1500])).toEqual([null, 120, 120, 120]);

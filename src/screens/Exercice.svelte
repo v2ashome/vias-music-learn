@@ -1,12 +1,12 @@
 <script>
   import { onMount } from 'svelte';
-  import { app, go, save } from '../lib/store.svelte.js';
-  import { touch, REQUIRED, metroInit } from '../lib/session.js';
+  import { go, save, inst } from '../lib/store.svelte.ts';
+  import { touch, REQUIRED, metroInit } from '../lib/session.ts';
   import Metronome from '../components/Metronome.svelte';
   import { keepScreenOn, endSignal } from '../lib/device.js';
 
-  const s = $derived(app.data.seance);
-  const c = $derived(app.data.current);
+  const s = $derived(inst()?.seance);
+  const c = $derived(inst()?.current);
   const i = $derived(c ? c.exIndex : 0);
   const e = $derived(s?.exercices[i]);
   const t = $derived(c?.timer);

@@ -1,6 +1,6 @@
 # VIAS Music Learn
 
-Appli web installable de suivi d'apprentissage de la guitare, utilisable hors ligne. Projet personnel.
+Appli web installable de suivi d'apprentissage d'un instrument (pensée d'abord pour la guitare), utilisable hors ligne. Projet personnel.
 
 **Adresse de l'appli :** https://v2ashome.github.io/vias-music-learn/
 
@@ -11,6 +11,10 @@ Appli web installable de suivi d'apprentissage de la guitare, utilisable hors li
 - Débrief exercice par exercice, en texte ou en dictée, puis questions de reconnaissance des notes.
 - Fonctionne sans réseau : tout est gardé sur l'appareil, et le débrief part tout seul au retour de la connexion.
 - Affiche le bilan du prof et le journal des séances.
+- Plusieurs profils sur un même appareil (un dépôt privé par personne), plusieurs instruments par profil, chacun avec son suivi.
+- Progression par instrument : séances, temps de pratique, série, notes justes, évolution des mesures et des tempos par exercice.
+- Le prof peut être n'importe quelle IA, sans connecteur : l'appli copie pour elle tout le contexte et enregistre sa réponse dans le dépôt.
+- Métronome par exercice, préréglé par le prof.
 
 ## Pourquoi ce dépôt ne contient aucune donnée
 
@@ -26,14 +30,18 @@ Ni la clé ni les données ne passent jamais par ce dépôt.
 
 ## Format des données (dépôt de suivi)
 
-| Fichier                                          | Écrit par | Rôle                                                      |
-| ------------------------------------------------ | --------- | --------------------------------------------------------- |
-| `Suivi/seance-prochaine.json`                    | le prof   | Séance à jouer : exercices et questions                   |
-| `Suivi/debriefs/<date>-<séance>-<appareil>.json` | l'appli   | Un fichier par séance jouée                               |
-| `Suivi/retours/<date>-<séance>.md`               | le prof   | Bilan de la séance                                        |
-| `Suivi/journal.md`, `Suivi/etat-actuel.md`       | le prof   | Journal et état du suivi                                  |
-| `Suivi/en-cours.json`                            | l'appli   | Séance commencée, pour la reprendre sur un autre appareil |
+Un dossier `Suivi/` (modifiable dans les réglages) contient `profil.json` et un dossier par instrument.
 
+| Fichier                                                       | Écrit par | Rôle                                                      |
+| ------------------------------------------------------------- | --------- | --------------------------------------------------------- |
+| `Suivi/profil.json`                                           | l'appli   | Prénom et liste des instruments                           |
+| `Suivi/<instrument>/seance-prochaine.json`                    | le prof   | Séance à jouer : exercices et questions                   |
+| `Suivi/<instrument>/debriefs/<date>-<séance>-<appareil>.json` | l'appli   | Un fichier par séance jouée                               |
+| `Suivi/<instrument>/retours/<date>-<séance>.md`               | le prof   | Bilan de la séance                                        |
+| `Suivi/<instrument>/journal.md`, `etat-actuel.md`             | le prof   | Journal et état du suivi                                  |
+| `Suivi/<instrument>/en-cours.json`                            | l'appli   | Séance commencée, pour la reprendre sur un autre appareil |
+
+Le prof écrit directement dans le dépôt, ou passe par le copier/coller de l'appli, qui écrit ses fichiers pour lui.
 Chaque fichier n'a qu'un seul auteur : aucun conflit de synchronisation possible en usage normal.
 
 ## Manuel pour l'assistant IA (le prof)
@@ -49,9 +57,10 @@ npm ci
 npm run dev      # serveur local
 npm test         # tests automatiques (Vitest)
 npm run lint     # vérification du code (ESLint)
+npm run typecheck # vérification des types (TypeScript, svelte-check)
 npm run format   # mise en forme (Prettier)
-npm run check    # tout ce que vérifie la CI : lint, forme, tests, build
+npm run check    # tout ce que vérifie la CI : lint, forme, types, tests, build
 ```
 
-Svelte 5, Vite, vite-plugin-pwa. Chaque modification passe par une pull request vérifiée automatiquement (workflow « Vérifications »), puis la mise en ligne sur GitHub Pages se fait à chaque modification de `main`, seulement si les vérifications passent.
+Svelte 5, TypeScript (progressivement : nouveaux modules en `.ts`), Vite, vite-plugin-pwa. Chaque modification passe par une pull request vérifiée automatiquement (workflow « Vérifications »), puis la mise en ligne sur GitHub Pages se fait à chaque modification de `main`, seulement si les vérifications passent.
 Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour les conventions et [CHANGELOG.md](CHANGELOG.md) pour l'historique des versions.

@@ -1,18 +1,30 @@
 <script>
-  import { app, go, streak } from '../lib/store.svelte.js';
-  import { net, sync, configured } from '../lib/sync.svelte.js';
-  import { startSession, retourFor } from '../lib/session.js';
+  import { app, go, streak, inst, profil, instrument } from '../lib/store.svelte.ts';
+  import { net, sync, configured } from '../lib/sync.svelte.ts';
+  import { startSession, retourFor } from '../lib/session.ts';
 
-  const s = $derived(app.data.seance);
+  const p = $derived(profil());
+  const ins = $derived(instrument());
+  const d = $derived(inst());
+  const s = $derived(d?.seance);
   const total = $derived(s ? s.exercices.reduce((a, e) => a + (Number(e.duree_min) || 0), 0) : 0);
-  const days = $derived(streak(app.data.debriefDates));
-  const last = $derived(app.data.sent.at(-1));
+  const days = $derived(
+    d
+      ? streak(
+          Object.values(d.debriefs)
+            .map((x) => x.d?.date)
+            .filter(Boolean),
+        )
+      : 0,
+  );
+  const last = $derived(d?.sent.at(-1));
   const retour = $derived(last ? retourFor(last.id) : null);
   const remote = $derived(net.remoteCurrent && s && net.remoteCurrent.seanceId === s.id ? net.remoteCurrent : null);
+  const plusieurs = $derived(app.root.profils.length > 1 || (p?.instruments.length ?? 0) > 1);
 </script>
 
 <main class="main">
-  {#if !configured()}
+  {#if !p || !configured(p)}
     <div class="card stack">
       <h1>Bienvenue</h1>
       <p class="quiet" style="margin: 0">
@@ -21,42 +33,70 @@
       </p>
       <button class="btn primary" onclick={() => go('reglages')}>Relier le dépôt</button>
     </div>
-  {:else if !s}
+  {:else if !p.profilTrouve && p.lastSync}
     <div class="card stack">
-      <h1>Aucune séance</h1>
+      <h1>Crée ton profil</h1>
       <p class="quiet" style="margin: 0">
-        La prochaine séance n'est pas encore sur cet appareil. Il faut une connexion pour la récupérer la première fois.
+        Le dépôt est relié mais il n'a pas encore de profil. Indique ton prénom et ton premier instrument.
       </p>
-      <button class="btn primary" onclick={sync} disabled={!net.online || net.syncing}>Synchroniser</button>
+      <button class="btn primary" onclick={() => go('profil')}>Créer mon profil</button>
     </div>
-  {:else}
-    <div class="quiet small">Prochaine séance{s.sous_titre ? ` · ${s.sous_titre}` : ''}</div>
-    {#if s.instrument}<div class="instr">{s.instrument}</div>{/if}
-    <h1 style="font-size: 40px">{s.titre || `Séance ${s.id}`}</h1>
-    <div class="row between small quiet" style="margin-top: -6px">
-      <span>{total} min prévues</span>
-      <span>Série : <span style="color: var(--accent)">{days} jour{days > 1 ? 's' : ''}</span></span>
-    </div>
-    {#if s.note}<div class="card small">{s.note}</div>{/if}
-    <div class="card" style="padding: 4px 16px">
-      {#each s.exercices as e, i (i)}
-        <div class="row" style="padding: 12px 0; border-bottom: 1px solid var(--line)">
-          <span class="num">{e.num}</span>
-          <span style="flex: 1">{e.titre}</span>
-          <span class="quiet small">{e.duree_min} min</span>
-        </div>
-      {/each}
-      {#if s.questions?.length}
-        <div class="row" style="padding: 12px 0">
-          <span class="num">?</span><span style="flex: 1">
-            {s.questions.length} question{s.questions.length > 1 ? 's' : ''} de notes
-          </span>
-        </div>
+  {:else if !ins}
+    <div class="card stack">
+      <h1>Aucun instrument</h1>
+      <p class="quiet" style="margin: 0">
+        {p.lastSync
+          ? 'Ajoute un instrument pour commencer.'
+          : 'Il faut une connexion pour récupérer ton suivi la première fois.'}
+      </p>
+      {#if p.lastSync}
+        <button class="btn primary" onclick={() => go('instruments')}>Ajouter un instrument</button>
+      {:else}
+        <button class="btn primary" onclick={sync} disabled={!net.online || net.syncing}>Synchroniser</button>
       {/if}
     </div>
+  {:else}
+    <button class="who" onclick={() => go('instruments')} aria-label="Changer de profil ou d'instrument">
+      <span class="quiet">{p.nom || p.config.repo}</span><span class="quiet">›</span><span class="instr">
+        {ins.nom}
+      </span>{#if plusieurs}<span class="quiet">▾</span>{/if}
+    </button>
+    {#if !s}
+      <div class="card stack">
+        <h1>Aucune séance</h1>
+        <p class="quiet" style="margin: 0">
+          Pas encore de séance pour {ins.nom}. Demande-la à ton prof, ou prépare-la avec ton IA.
+        </p>
+        <button class="btn primary" onclick={() => go('ia')}>Préparer avec mon IA</button>
+      </div>
+    {:else}
+      <div class="quiet small">Prochaine séance{s.sous_titre ? ` · ${s.sous_titre}` : ''}</div>
+      <h1 style="font-size: 40px; margin-top: -6px">{s.titre || `Séance ${s.id}`}</h1>
+      <div class="row between small quiet" style="margin-top: -6px">
+        <span>{total} min prévues</span>
+        <span>Série : <span style="color: var(--accent)">{days} jour{days > 1 ? 's' : ''}</span></span>
+      </div>
+      {#if s.note}<div class="card small">{s.note}</div>{/if}
+      <div class="card" style="padding: 4px 16px">
+        {#each s.exercices as e, i (i)}
+          <div class="row" style="padding: 12px 0; border-bottom: 1px solid var(--line)">
+            <span class="num">{e.num}</span>
+            <span style="flex: 1">{e.titre}</span>
+            <span class="quiet small">{e.duree_min} min</span>
+          </div>
+        {/each}
+        {#if s.questions?.length}
+          <div class="row" style="padding: 12px 0">
+            <span class="num">?</span><span style="flex: 1">
+              {s.questions.length} question{s.questions.length > 1 ? 's' : ''} de notes
+            </span>
+          </div>
+        {/if}
+      </div>
+    {/if}
   {/if}
 
-  {#if remote && !app.data.current}
+  {#if remote && !d?.current}
     <button class="card" style="text-align: left; border-color: var(--accent)" onclick={() => startSession(remote)}>
       Séance {remote.seanceId} commencée sur un autre appareil : la reprendre ici ›
     </button>
@@ -71,13 +111,19 @@
     </button>
   {/if}
   {#if net.error}<div class="card small" style="color: var(--bad)">{net.error}</div>{/if}
-  {#if app.data.lastSync}<div class="quiet small">
-      Dernière synchro : {new Date(app.data.lastSync).toLocaleString('fr-FR')}
+  {#if ins && s}
+    <button class="card small" style="text-align: left" onclick={() => go('ia')}>
+      Bilan et séance suivante avec ton IA (ChatGPT, Gemini, Claude…) ›
+    </button>
+  {/if}
+  {#if p?.lastSync}<div class="quiet small">
+      Dernière synchro : {new Date(p.lastSync).toLocaleString('fr-FR')}
     </div>{/if}
 </main>
 
-<nav class="bar">
-  <button class="btn" onclick={() => go('journal')}>Journal</button>
+<nav class="bar home-bar">
+  <button class="btn" onclick={() => go('journal')} disabled={!ins}>Journal</button>
+  <button class="btn" onclick={() => go('progression')} disabled={!ins}>Progrès</button>
   <button class="btn" onclick={() => go('reglages')} aria-label="Réglages">
     <svg
       width="22"
@@ -93,12 +139,12 @@
       />
     </svg>
   </button>
-  {#if app.data.current}
+  {#if d?.current}
     <button
       class="btn primary"
-      onclick={() => go(app.data.current.screen === 'home' ? 'ressenti' : app.data.current.screen)}
+      onclick={() => go(!d.current?.screen || d.current.screen === 'home' ? 'ressenti' : d.current.screen)}
     >
-      Reprendre la séance
+      Reprendre
     </button>
   {:else}
     <button class="btn primary" disabled={!s} onclick={() => startSession()}>Commencer</button>
@@ -106,15 +152,24 @@
 </nav>
 
 <style>
-  .instr {
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     align-self: flex-start;
+    background: none;
+    border: 0;
+    padding: 0;
+    min-height: 36px;
+    font-size: 14px;
+    color: inherit;
+  }
+  .instr {
     background: var(--accent-tint);
     color: var(--accent);
     border-radius: 999px;
     padding: 4px 12px;
-    font-size: 14px;
     font-weight: 600;
-    margin-bottom: -6px;
   }
   .num {
     width: 30px;
@@ -128,5 +183,16 @@
     font-weight: 600;
     font-size: 14px;
     flex: none;
+  }
+  .home-bar {
+    gap: 8px;
+    padding-inline: 14px;
+  }
+  .home-bar :global(.btn:not(.primary)) {
+    padding: 0 12px;
+  }
+  .home-bar :global(.btn.primary) {
+    min-width: 0;
+    padding: 0 10px;
   }
 </style>
