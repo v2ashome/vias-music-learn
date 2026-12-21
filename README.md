@@ -63,4 +63,4 @@ npm run check    # tout ce que vérifie la CI : lint, forme, types, tests, build
 ```
 
 Svelte 5, TypeScript (progressivement : nouveaux modules en `.ts`), Vite, vite-plugin-pwa. Chaque modification passe par une pull request vérifiée automatiquement (workflow « Vérifications »), puis la mise en ligne sur GitHub Pages se fait à chaque modification de `main`, seulement si les vérifications passent.
-Voir [CONTRIBUTING.md](CONTRIBUTING.md) pour les conventions et [CHANGELOG.md](CHANGELOG.md) pour l'historique des versions.
+Voir [ROADMAP.md](ROADMAP.md) pour les prochaines étapes, [CONTRIBUTING.md](CONTRIBUTING.md) pour les conventions et [CHANGELOG.md](CHANGELOG.md) pour l'historique des versions.
