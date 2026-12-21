@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ## Non publié
 
+## 2.3.0 — 2026-12-21
+
+### Ajouté
+
+- Note pendant l'exercice : un champ « Note sur cet exercice » (repliable, avec dictée) sous le minuteur. C'est le même texte que le débrief de l'exercice : il apparaît déjà rempli à la fin, à compléter ou non. Un point orange signale une note remplie. Format des données inchangé.
+
 ## 2.2.0 — 2026-12-19
 
 ### Ajouté

@@ -3,6 +3,7 @@
   import { go, save, inst } from '../lib/store.svelte.ts';
   import { touch, REQUIRED, metroInit, goToExercise, countPassage } from '../lib/session.ts';
   import Metronome from '../components/Metronome.svelte';
+  import NoteDictee from '../components/NoteDictee.svelte';
   import { keepScreenOn, endSignal } from '../lib/device.js';
 
   const s = $derived(inst()?.seance);
@@ -116,6 +117,22 @@
         {#if done}<div style="color: var(--accent)" class="small">
             Temps écoulé. Passe à la suite quand tu veux.
           </div>{/if}
+        {#key i}
+          <details class="card note" open={!!c.exercices[i].texte}>
+            <summary>
+              Note sur cet exercice{#if c.exercices[i].texte}<span class="dot" aria-label="(remplie)">●</span>{/if}
+            </summary>
+            <div class="stack" style="gap: 8px; margin-top: 10px">
+              <NoteDictee
+                bind:value={c.exercices[i].texte}
+                onchange={touch}
+                label="Note sur l'exercice {e.num}"
+                placeholder="Ressenti, difficulté, ce que tu as remarqué…"
+              />
+              <div class="quiet small">Facultatif. Tu la retrouveras dans ton débrief à la fin.</div>
+            </div>
+          </details>
+        {/key}
         {#key i}{#if c.exercices[i].metro}
             <Metronome preset={e.metronome || null} m={c.exercices[i].metro} onchange={touch} />
           {/if}{/key}
@@ -138,6 +155,18 @@
 {/if}
 
 <style>
+  .note summary {
+    cursor: pointer;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+  }
+  .note .dot {
+    color: var(--accent);
+    margin-left: 6px;
+    font-size: 12px;
+  }
   .jump {
     flex: 1;
     min-width: 0;
