@@ -14,7 +14,7 @@ Appli web installable de suivi d'apprentissage d'un instrument (pensée d'abord 
 - Plusieurs profils sur un même appareil (un dépôt privé par personne), plusieurs instruments par profil, chacun avec son suivi.
 - Progression par instrument : séances, temps de pratique, série, notes justes, évolution des mesures et des tempos par exercice.
 - Le prof peut être n'importe quelle IA, sans connecteur : l'appli copie pour elle tout le contexte et enregistre sa réponse dans le dépôt.
-- Métronome par exercice, préréglé par le prof.
+- Métronome par exercice, préréglé par le prof, et accordeur au micro.
 
 ## Pourquoi ce dépôt ne contient aucune donnée
 
