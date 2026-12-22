@@ -83,6 +83,7 @@ export function goToExercise(k: number) {
 export function countPassage() {
   const c = inst()?.current;
   if (!c || c.timer.compte) return;
+  if (!c.premierDemarrage) c.premierDemarrage = new Date().toISOString();
   const x = c.exercices[c.exIndex];
   x.passages = (x.passages || 0) + 1;
   c.timer.compte = true;
