@@ -121,6 +121,11 @@
     </button>
   {/if}
   {#if net.error}<div class="card small" style="color: var(--bad)">{net.error}</div>{/if}
+  {#if ins && !d?.current}
+    <button class="card small" style="text-align: left" onclick={() => go('quizmanche')}>
+      Quiz des notes sur le manche ›
+    </button>
+  {/if}
   {#if ins && s}
     <button class="card small" style="text-align: left" onclick={() => go('ia')}>
       Bilan et séance suivante avec ton IA (ChatGPT, Gemini, Claude…) ›

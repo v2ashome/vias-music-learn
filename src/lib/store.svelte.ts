@@ -1,6 +1,7 @@
 // État de l'appli, gardé sur l'appareil (IndexedDB) pour fonctionner hors ligne.
 // V2 : plusieurs profils (un dépôt privé chacun), plusieurs instruments par profil.
 import { del, get, set } from 'idb-keyval';
+import type { OptionsQuiz } from './manche.ts';
 import { DOSSIER_DEFAUT } from './paths.ts';
 import type { Debrief, Instrument, Seance, SeanceEnCours } from './types.ts';
 
@@ -49,7 +50,7 @@ export interface ProfilLocal {
 
 export interface Racine {
   version: 2;
-  prefs: { theme: string; tabSize: string };
+  prefs: { theme: string; tabSize: string; quiz?: OptionsQuiz };
   device: string;
   profils: ProfilLocal[];
   profilActif: string | null;
