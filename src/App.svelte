@@ -17,6 +17,7 @@
   import Progression from './screens/Progression.svelte';
   import IA from './screens/IA.svelte';
   import Accordeur from './screens/Accordeur.svelte';
+  import Assistant from './screens/Assistant.svelte';
   import { ouvrirAccordeur } from './lib/accordeur-nav.ts';
 
   const screens = {
@@ -34,6 +35,7 @@
     progression: Progression,
     ia: IA,
     accordeur: Accordeur,
+    assistant: Assistant,
   };
   const Screen = $derived(screens[app.screen] || Home);
 

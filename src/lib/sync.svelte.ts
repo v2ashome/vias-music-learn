@@ -1,9 +1,10 @@
 // Synchronisation : envoie la file d'attente, puis récupère ce qui a changé en ligne.
 import { app, save, profil, donnees, rattacherV1, type ProfilLocal, type Config, type Envoi } from './store.svelte.ts';
-import { makeClient, GitHubError } from './github.js';
+import { makeClient } from './github.js';
 import { instrumentPaths, profilPath } from './paths.ts';
 import { parseProfil, checkSeance } from './validate.ts';
 import { appendJournal } from './ia.ts';
+import { messageErreur } from './onboarding.ts';
 import type { Debrief, Instrument, Profil, SeanceEnCours } from './types.ts';
 
 type Client = ReturnType<typeof makeClient>;
@@ -75,11 +76,7 @@ async function doSync() {
     p.lastSync = new Date().toISOString();
     save();
   } catch (e) {
-    const err = e as GitHubError;
-    net.error =
-      err.status === 401
-        ? "Clé d'accès refusée : vérifie-la dans les réglages."
-        : `Synchro impossible : ${err.message}`;
+    net.error = `Synchro impossible. ${messageErreur(e, p.config, navigator.onLine)}`;
   } finally {
     net.syncing = false;
   }
