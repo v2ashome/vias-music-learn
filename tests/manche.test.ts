@@ -5,6 +5,9 @@ import {
   explication,
   juste,
   noteA,
+  nomQuiz,
+  resultatQuiz,
+  resumeQuiz,
   nomComplet,
   nomCorde,
   positions,
@@ -100,4 +103,46 @@ describe('correction', () => {
   it('signale Mi → Fa', () => expect(demiTonsNaturels(4, 3)).toEqual(['Mi → Fa']));
   it('pas de rappel quand on ne passe ni Mi → Fa ni Si → Do', () =>
     expect(explication({ corde: 4, case: 2, note: 4 })).not.toContain('Attention'));
+});
+
+describe('résultat pour le suivi', () => {
+  const partie = (mode: 'note' | 'case', reponses: number[], nb = reponses.length) => ({
+    options: { ...base, mode },
+    questions: [
+      { corde: 5, case: 3, note: 0 },
+      { corde: 4, case: 2, note: 4 },
+      { corde: 6, case: 5, note: 9 },
+    ].slice(0, nb),
+    reponses,
+    debut: new Date('2026-12-22T19:20:00Z'),
+    fin: new Date('2026-12-22T19:21:00Z'),
+    reprise: false,
+  });
+  it('mode note : notes en toutes lettres, score', () => {
+    const r = resultatQuiz(partie('note', [0, 5, 9]), '2026-12-22', 'Guitare folk', 'dv');
+    expect(r.exercice).toBe('quelle-note');
+    expect(r.reponses[1]).toEqual({ corde: 4, case: 2, note: 'Mi', reponse: 'Fa', juste: false });
+    expect([r.total, r.justes, r.interrompue]).toEqual([3, 2, false]);
+  });
+  it('mode case : la case touchée', () => {
+    const r = resultatQuiz(partie('case', [3, 1]), '2026-12-22', null, 'dv');
+    expect(r.exercice).toBe('ou-est-la-note');
+    expect(r.reponses.map((x) => x.reponse)).toEqual(['case 3', 'case 1']);
+  });
+  it('partie arrêtée : seules les questions répondues comptent', () => {
+    const r = resultatQuiz(partie('note', [0], 3), '2026-12-22', null, 'dv');
+    expect([r.total, r.interrompue]).toEqual([1, true]);
+  });
+  it('nom de fichier : date, heure, appareil', () =>
+    expect(nomQuiz('2026-12-22', new Date(2026, 11, 22, 9, 5, 7), 'dv')).toBe('2026-12-22-090507-dv.json'));
+  it("résumé pour l'IA : erreurs détaillées et notes ratées le plus souvent", () => {
+    const a = resultatQuiz(partie('note', [2, 5, 9]), '2026-12-22', null, 'dv');
+    const b = resultatQuiz({ ...partie('note', [2]), reprise: true }, '2026-12-23', null, 'dv');
+    const t = resumeQuiz([a, b]);
+    expect(t).toContain('22/12 · Quelle note ? · cases 0 à 5, naturelles, cordes 1 2 3 4 5 6 · 1/3');
+    expect(t).toContain('corde de La (5e) case 3 = Do, répondu Ré');
+    expect(t).toContain('(reprise des erreurs)');
+    expect(t).toContain('Notes ratées le plus souvent : Do (2), Mi (1)');
+  });
+  it('résumé vide sans partie', () => expect(resumeQuiz([])).toBe(''));
 });

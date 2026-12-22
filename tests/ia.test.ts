@@ -24,6 +24,12 @@ describe('buildPrompt', () => {
     expect(t).toContain(MANUEL_URL);
     for (const s of ['BILAN', 'SEANCE', 'ETAT', 'JOURNAL', 'FIN']) expect(t).toContain(`=== ${s} ===`);
   });
+  it('ajoute le résumé du quiz du manche quand il y en a un', () => {
+    const t = buildPrompt({ ...base, quiz: '- 22/12 · Quelle note ? · 7/10' });
+    expect(t).toContain('## Quiz des notes sur le manche (depuis ton dernier bilan)');
+    expect(t).toContain('- 22/12 · Quelle note ? · 7/10');
+    expect(buildPrompt(base)).not.toContain('Quiz des notes');
+  });
   it('entoure les fichiers de quatre accents graves pour garder leurs tablatures', () => {
     expect(buildPrompt(base)).toContain('````markdown\n# État\n```\ne|--0--\n```\n````');
   });

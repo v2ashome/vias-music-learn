@@ -18,6 +18,7 @@ export function instrumentPaths(dossier: string, instrumentId: string) {
     retours: `${base}/retours`,
     debriefs: `${base}/debriefs`,
     enCours: `${base}/en-cours.json`,
+    quiz: `${base}/quiz`,
   };
 }
 

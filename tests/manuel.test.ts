@@ -3,10 +3,11 @@ import { exemplesJson } from './manuel.ts';
 import { REQUIRED_FIELDS } from '../src/lib/debrief.ts';
 import { buildDebrief } from '../src/lib/debrief.ts';
 import { checkSeance, parseProfil } from '../src/lib/validate.ts';
+import { resultatQuiz } from '../src/lib/manche.ts';
 
 describe('MANUEL-IA.md', () => {
-  it('contient des exemples JSON valides (profil, séance et débrief)', () => {
-    expect(exemplesJson).toHaveLength(3);
+  it('contient des exemples JSON valides (profil, séance, débrief et quiz)', () => {
+    expect(exemplesJson).toHaveLength(4);
     for (const j of exemplesJson) expect(() => JSON.parse(j)).not.toThrow();
   });
 
@@ -69,5 +70,28 @@ describe('MANUEL-IA.md', () => {
     expect(Object.keys(exAppli).sort()).toEqual(Object.keys(exManuel).sort());
     expect(Object.keys(exAppli.metronome).sort()).toEqual(Object.keys(exManuel.metronome).sort());
     expect(Object.keys(d.questions[0]).sort()).toEqual(Object.keys(debriefExemple.questions[0]).sort());
+  });
+
+  it("décrit le résultat du quiz tel que l'appli le produit", () => {
+    const exemple = objets.find((o) => o.type === 'quiz-manche');
+    const r = resultatQuiz(
+      {
+        options: { mode: 'note', caseMax: 5, dieses: true, cordes: [1, 2, 3, 4, 5, 6] },
+        questions: [
+          { corde: 5, case: 3, note: 0 },
+          { corde: 2, case: 1, note: 0 },
+        ],
+        reponses: [0, 1],
+        debut: new Date('2026-12-22T19:20:00Z'),
+        fin: new Date('2026-12-22T19:23:10Z'),
+        reprise: false,
+      },
+      '2026-12-22',
+      'Guitare folk',
+      'qjb9',
+    );
+    expect(Object.keys(exemple).sort()).toEqual(Object.keys(r).sort());
+    expect(Object.keys(exemple.reponses[0]).sort()).toEqual(Object.keys(r.reponses[0]).sort());
+    expect(JSON.parse(JSON.stringify(r))).toEqual(exemple);
   });
 });

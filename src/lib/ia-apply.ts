@@ -5,6 +5,8 @@ import { instrumentPaths } from './paths.ts';
 import { findRetour } from './debrief.ts';
 import { buildPrompt, appendJournal, type Reponse } from './ia.ts';
 import type { Debrief } from './types.ts';
+import { resumeQuiz } from './manche.ts';
+import { quizDepuis, quizInstrument } from './quiz-suivi.ts';
 
 /** Débriefs sans bilan du prof, du plus ancien au plus récent. */
 export function debriefsSansBilan(): Debrief[] {
@@ -32,6 +34,7 @@ export function promptActuel(): string {
     seance: d.seance,
     debriefs: debriefsSansBilan(),
     dernierBilan: dernier ? d.retours[dernier].text : '',
+    quiz: resumeQuiz(quizDepuis(quizInstrument(), dernier ?? null)),
   });
 }
 
