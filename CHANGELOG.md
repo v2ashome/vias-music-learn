@@ -4,6 +4,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ## Non publié
 
+## 2.4.0 — 2026-12-22
+
+### Ajouté
+
+- Accordeur micro : bouton note de musique en haut de l'appli, accessible depuis n'importe quel écran, même en séance (« Retour » ramène où l'on était). Note détectée en français, aiguille en cents (zone verte à ±5 cents), conseil « resserre / desserre », fréquence en Hz (La = 440 Hz). Guitare en accordage standard : corde reconnue automatiquement, ou visée à la main. Détection YIN testée sur des sons synthétiques (moins de 2 cents d'erreur).
+
+### Modifié
+
+- En-tête : sur un écran étroit, le logo n'affiche que « VIAS » pour laisser la place au voyant de synchro.
+
 ## 2.3.1 — 2026-12-22
 
 ### Corrigé

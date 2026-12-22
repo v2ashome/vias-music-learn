@@ -16,6 +16,8 @@
   import ProfilCreer from './screens/ProfilCreer.svelte';
   import Progression from './screens/Progression.svelte';
   import IA from './screens/IA.svelte';
+  import Accordeur from './screens/Accordeur.svelte';
+  import { ouvrirAccordeur } from './lib/accordeur-nav.ts';
 
   const screens = {
     home: Home,
@@ -31,6 +33,7 @@
     profil: ProfilCreer,
     progression: Progression,
     ia: IA,
+    accordeur: Accordeur,
   };
   const Screen = $derived(screens[app.screen] || Home);
 
@@ -62,7 +65,26 @@
     <header class="top">
       <button class="brand" onclick={() => go('home')} aria-label="Accueil">
         <img src="{import.meta.env.BASE_URL}logo.svg" alt="" aria-hidden="true" />
-        <span>VIAS<span class="dot"> ·</span> music learn</span>
+        <span>VIAS<span class="long"><span class="dot"> ·</span> music learn</span></span>
+      </button>
+      <button
+        class="pill tuner-btn"
+        class:on={app.screen === 'accordeur'}
+        onclick={ouvrirAccordeur}
+        aria-label="Accordeur"
+        title="Accordeur"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" />
+        </svg>
       </button>
       <button class="pill" onclick={() => (configured() ? sync() : go('reglages'))} title="Synchroniser maintenant">
         <span class="led" style="background: {status.color}"></span>{status.label}
@@ -79,6 +101,29 @@
 {/if}
 
 <style>
+  .top :global(.brand) {
+    white-space: nowrap;
+    flex: none;
+  }
+  .top :global(.pill:not(.tuner-btn)) {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  @media (max-width: 440px) {
+    .top :global(.brand .long) {
+      display: none;
+    }
+  }
+  .tuner-btn {
+    margin-left: auto;
+    flex: none;
+    padding: 0 10px;
+  }
+  .tuner-btn.on {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
   .maj {
     display: flex;
     align-items: center;
