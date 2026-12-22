@@ -27,11 +27,16 @@
   {#if !p || !configured(p)}
     <div class="card stack">
       <h1>Bienvenue</h1>
-      <p class="quiet" style="margin: 0">
-        Pour commencer, relie l'appli à ton dépôt de suivi avec ta clé d'accès GitHub. C'est à faire une seule fois sur
-        cet appareil.
+      <p style="margin: 0">
+        VIAS Music Learn suit tes cours de musique sur tous tes appareils, même hors ligne. Ton suivi est rangé dans un
+        dépôt privé sur GitHub (gratuit), qui sert aussi de cahier à ton prof ou à ton IA.
       </p>
-      <button class="btn primary" onclick={() => go('reglages')}>Relier le dépôt</button>
+      <p class="quiet small" style="margin: 0">
+        Première fois ? L'assistant te guide en 4 étapes : compte GitHub, dépôt privé, clé d'accès, puis liaison. Compte
+        une dizaine de minutes.
+      </p>
+      <button class="btn primary" onclick={() => go('assistant')}>Me guider pas à pas</button>
+      <button class="btn sm" onclick={() => go('reglages')}>J'ai déjà mon dépôt et ma clé</button>
     </div>
   {:else if !p.profilTrouve && p.lastSync}
     <div class="card stack">

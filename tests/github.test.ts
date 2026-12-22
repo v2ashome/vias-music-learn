@@ -60,4 +60,11 @@ describe('makeClient', () => {
     vi.stubGlobal('fetch', () => reply(404, {}));
     await expect(gh().checkAccess()).rejects.toMatchObject({ status: 404 });
   });
+
+  it('lit un dépôt vide (409) comme un dossier vide, mais pas une écriture refusée', async () => {
+    vi.stubGlobal('fetch', () => reply(409, { message: 'Git Repository is empty.' }));
+    expect(await gh().readFile('Suivi/profil.json')).toBeNull();
+    expect(await gh().listDir('Suivi')).toEqual([]);
+    await expect(gh().writeFile('a', 'x', 'm')).rejects.toMatchObject({ status: 409 });
+  });
 });

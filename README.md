@@ -26,7 +26,7 @@ Ni la clé ni les données ne passent jamais par ce dépôt.
 
 1. Ouvrir l'adresse ci-dessus dans Chrome (Android) ou dans Chrome ou Edge (Windows, Linux).
 2. Android : menu ⋮ › « Installer l'application ». PC : icône d'installation dans la barre d'adresse.
-3. Au premier lancement, ouvrir les réglages, coller la clé d'accès au dépôt de suivi, puis « Relier et synchroniser ».
+3. Au premier lancement, « Me guider pas à pas » : l'assistant aide à créer le compte GitHub, le dépôt privé et la clé d'accès (liens préremplis), puis relie l'appli. Si tout existe déjà : « J'ai déjà mon dépôt et ma clé ».
 
 ## Format des données (dépôt de suivi)
 

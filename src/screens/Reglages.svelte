@@ -1,6 +1,7 @@
 <script>
-  import { app, go, save, profil, inst, nouveauProfil, configDefaut, choisirProfil } from '../lib/store.svelte.ts';
-  import { sync, testConnection, net } from '../lib/sync.svelte.ts';
+  import { app, go, save, profil, inst, configDefaut, choisirProfil } from '../lib/store.svelte.ts';
+  import { relier } from '../lib/relier.ts';
+  import { parseRepoInput, DEPOT_DEFAUT } from '../lib/onboarding.ts';
   import { abandonSession } from '../lib/session.ts';
 
   // Profil modifié : le profil actif, ou un nouveau profil pas encore enregistré.
@@ -20,42 +21,25 @@
   async function connect() {
     busy = true;
     msg = '';
-    try {
-      const clean = { ...cfg, token: cfg.token.trim(), owner: cfg.owner.trim(), repo: cfg.repo.trim() };
-      const name = await testConnection(clean);
-      if (nouveau) {
-        const p = nouveauProfil(clean);
-        app.root.profils.push(p);
-        app.root.profilActif = p.id;
-        nouveau = false;
-      } else {
-        const p = profil();
-        if (p) {
-          // Changer de dépôt ou de dossier repart d'une copie locale vide.
-          if (p.config.repo !== clean.repo || p.config.owner !== clean.owner || p.config.dossier !== clean.dossier) {
-            p.par = {};
-            p.instruments = [];
-            p.instrument = null;
-            p.profilTrouve = false;
-          }
-          p.config = clean;
-        }
-      }
-      save();
-      ok = true;
-      msg = `Relié à ${name}. Récupération du suivi…`;
-      await sync();
-      msg = net.error || `Relié à ${name}. Suivi à jour sur cet appareil.`;
-    } catch (e) {
-      ok = false;
-      msg = !navigator.onLine
-        ? 'Il faut une connexion pour relier le dépôt la première fois.'
-        : e.status === 401
-          ? 'Clé refusée : vérifie-la (copiée en entier, pas expirée).'
-          : e.message;
-    } finally {
-      busy = false;
+    const r = await relier(cfg, nouveau);
+    if (r.relie) {
+      nouveau = false;
+      cfg = base();
     }
+    ok = r.ok;
+    msg = r.msg;
+    busy = false;
+    if (ok && profil() && !profil()?.profilTrouve) go('profil');
+  }
+
+  /** Un lien ou « compte/dépôt » collé dans l'un des deux champs remplit les deux. */
+  function lireDepot(champ) {
+    const v = cfg[champ];
+    if (!/[/:]/.test(v)) return;
+    const d = parseRepoInput(v);
+    if (!d) return;
+    if (d.owner) cfg.owner = d.owner;
+    cfg.repo = d.repo || (champ === 'repo' ? DEPOT_DEFAUT : cfg.repo || DEPOT_DEFAUT);
   }
 
   function removeProfile() {
@@ -105,21 +89,51 @@
     <div style="font-weight: 600">
       {nouveau ? 'Nouveau profil' : `Dépôt de suivi${profil()?.nom ? ` de ${profil()?.nom}` : ''}`}
     </div>
+    {#if nouveau}
+      <p class="small" style="margin: 0">
+        Pas encore de dépôt ni de clé ?
+        <button class="link" onclick={() => go('assistant')}>Suis l'assistant pas à pas</button>
+      </p>
+    {/if}
     <label class="stack" style="gap: 6px">
-      Compte GitHub<input type="text" bind:value={cfg.owner} autocomplete="off" />
+      Compte GitHub
+      <input
+        type="text"
+        bind:value={cfg.owner}
+        oninput={() => lireDepot('owner')}
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        placeholder="ex. v2ashome"
+      />
+      <span class="quiet small">Ton nom d'utilisateur GitHub, pas ton e-mail.</span>
     </label>
-    <label class="stack" style="gap: 6px">Dépôt<input type="text" bind:value={cfg.repo} autocomplete="off" /></label>
     <label class="stack" style="gap: 6px">
-      Dossier du suivi dans le dépôt<input type="text" bind:value={cfg.dossier} autocomplete="off" />
+      Dépôt
+      <input
+        type="text"
+        bind:value={cfg.repo}
+        oninput={() => lireDepot('repo')}
+        autocomplete="off"
+        autocapitalize="none"
+        spellcheck="false"
+        placeholder="ex. {DEPOT_DEFAUT}"
+      />
+      <span class="quiet small">
+        Le nom de ton dépôt privé. Tu peux aussi coller son lien (https://github.com/…) : les deux champs se remplissent
+        seuls.
+      </span>
+    </label>
+    <label class="stack" style="gap: 6px">
+      Dossier du suivi dans le dépôt
+      <input type="text" bind:value={cfg.dossier} autocomplete="off" autocapitalize="none" placeholder="Suivi" />
+      <span class="quiet small">Laisse « Suivi », sauf si ton suivi est rangé ailleurs dans le dépôt.</span>
     </label>
     <label class="stack" style="gap: 6px">
       Clé d'accès
       <input type="password" bind:value={cfg.token} autocomplete="off" placeholder="github_pat_…" />
+      <span class="quiet small">La clé créée sur GitHub, qui commence par github_pat_. Colle-la en entier.</span>
     </label>
-    <p class="quiet small" style="margin: 0">
-      La clé reste sur cet appareil uniquement. Elle n'est jamais envoyée ailleurs que chez GitHub. Un profil par
-      personne, chacun avec son propre dépôt privé et sa clé.
-    </p>
     <button class="btn primary" onclick={connect} disabled={busy || !cfg.token || !cfg.owner || !cfg.repo}>
       Relier et synchroniser
     </button>

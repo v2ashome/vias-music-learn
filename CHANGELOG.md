@@ -4,6 +4,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ## Non publié
 
+## 2.5.0 — 2026-12-22
+
+### Ajouté
+
+- Assistant de mise en route au premier lancement (« Me guider pas à pas »), en 4 étapes : compte GitHub, dépôt privé, clé d'accès, liaison. Les boutons ouvrent GitHub avec le nom du dépôt et la visibilité privée, puis le nom, la durée (1 an) et le droit d'écriture de la clé déjà remplis. L'appli retient l'étape en cours quand on part sur GitHub (jamais la clé). Ensuite, création du profil.
+
+### Modifié
+
+- Réglages : un exemple et une ligne d'aide sous chaque champ. Coller le lien du dépôt (https://github.com/compte/depot) dans « Compte GitHub » ou « Dépôt » remplit les deux champs.
+- Messages d'erreur qui disent quoi corriger : adresse e-mail à la place du nom d'utilisateur, clé incomplète ou qui n'en est pas une, clé refusée ou expirée, dépôt introuvable ou clé sans accès à ce dépôt, clé sans droit d'écriture, dépôt vide.
+- Un dépôt tout juste créé et encore vide se lit sans erreur.
+
 ## 2.4.0 — 2026-12-22
 
 ### Ajouté

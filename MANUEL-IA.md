@@ -33,6 +33,8 @@ Tu as donc deux rôles :
 
 Avance une étape à la fois. Attends que l'élève confirme avant de passer à la suivante. Il n'a besoin d'aucune connaissance technique, et tout est gratuit.
 
+L'appli a son propre assistant de mise en route (bouton **Me guider pas à pas** au premier lancement) : il reprend les étapes 2 à 4 ci-dessous avec des liens GitHub préremplis. Tu peux y renvoyer l'élève et l'aider s'il bloque.
+
 ### Étape 1 : faire connaissance (avant tout le reste)
 
 Pose ces questions, quelques-unes à la fois, pas toutes d'un coup :
@@ -49,15 +51,15 @@ Tu t'en serviras pour écrire `etat-actuel.md` à l'étape 5.
 ### Étape 2 : compte GitHub et dépôt privé
 
 1. Créer un compte gratuit sur https://github.com si besoin.
-2. Créer un dépôt sur https://github.com/new :
+2. Créer un dépôt sur https://github.com/new (l'assistant de l'appli ouvre cette page avec le nom et **Private** déjà remplis) :
    - Nom : `vias-music-learn-suivi` (ou un autre, à noter).
    - Visibilité : **Private**.
-   - Ne rien cocher d'autre (pas de README, .gitignore ni licence).
+   - Activer **Add README** (le dépôt ne doit pas être vide). Pas de .gitignore ni de licence.
    - Si GitHub demande un algorithme de hachage (« hash algorithm »), choisir **SHA-1**, le format le mieux pris en charge.
 
 ### Étape 3 : la clé d'accès pour l'appli
 
-Sur https://github.com/settings/personal-access-tokens/new :
+Sur https://github.com/settings/personal-access-tokens/new (l'assistant de l'appli ouvre cette page avec le nom, la durée d'un an et Contents en écriture déjà remplis ; seul le choix du dépôt reste à faire) :
 - Nom : `VIAS Music Learn`. Expiration : **Custom**, dans un an.
 - Repository access : **Only select repositories** → le dépôt de suivi.
 - Permissions → Repository permissions → **Contents : Read and write**. « Metadata : Read-only » s'ajoute d'office, c'est normal.
@@ -69,7 +71,7 @@ Sur https://github.com/settings/personal-access-tokens/new :
 
 1. Ouvrir https://v2ashome.github.io/vias-music-learn/ dans **Chrome** (Android) ou dans Chrome ou Edge (PC).
 2. Android : menu ⋮ → « Ajouter à l'écran d'accueil » → choisir **Installer** (pas « Créer un raccourci »). PC : icône d'installation dans la barre d'adresse.
-3. Ouvrir l'appli installée → **Relier le dépôt**. Remplir **Compte GitHub** et **Dépôt** avec ceux de l'élève, laisser le dossier `Suivi`, coller la clé, puis **Relier et synchroniser**.
+3. Ouvrir l'appli installée. Au premier lancement, **Me guider pas à pas** mène jusqu'à la liaison (étape 4 de l'assistant : coller le lien du dépôt, par exemple `https://github.com/<compte>/vias-music-learn-suivi`, puis la clé). Si le dépôt et la clé existent déjà : **J'ai déjà mon dépôt et ma clé**, puis remplir **Compte GitHub** (nom d'utilisateur, pas l'e-mail) et **Dépôt** (coller le lien du dépôt remplit les deux), laisser le dossier `Suivi`, coller la clé et **Relier et synchroniser**.
 4. L'appli propose **Créer mon profil** : prénom et premier instrument. Elle écrit elle-même `Suivi/profil.json`.
 
 ### Étape 5 : la première séance
@@ -334,7 +336,10 @@ Ce qui évolue et pourquoi.
 
 | Symptôme dans l'appli | Cause probable | Solution |
 | --- | --- | --- |
-| « Clé refusée » | Clé expirée, mal copiée, ou sans accès au dépôt | Régénérer la clé (même page GitHub) et la recoller dans Réglages |
+| « Clé refusée par GitHub » | Clé expirée, supprimée ou mal copiée | Recréer la clé (étape 3) et la recoller dans Réglages |
+| « Dépôt … introuvable avec cette clé » | Faute dans le compte ou le dépôt, ou clé sans accès à ce dépôt | Vérifier l'orthographe ; sinon, dans les réglages de la clé sur GitHub, « Only select repositories » → ajouter le dépôt |
+| « La clé n'a pas le droit d'écrire » | Contents laissé en lecture seule | Réglages de la clé sur GitHub : Contents → Read and write |
+| « Le dépôt est vide » | Dépôt créé sans README | Sur GitHub, ouvrir le dépôt et ajouter un README |
 | « La séance … est mal formée » ou « incomplète » | JSON invalide ou champ obligatoire absent | Corriger le fichier (section 5) |
 | Un champ en rouge « Manquant » | Champ obligatoire absent | Compléter l'exercice dans `seance-prochaine.json` |
 | L'ancienne séance reste affichée | Pas encore synchronisé | Toucher le voyant en haut de l'appli, avec du réseau |

@@ -35,6 +35,8 @@ export function makeClient({ owner, repo, token, branch = 'main' }) {
   async function call(url, init = {}) {
     const res = await fetch(url, { ...init, headers: { ...headers, ...(init.headers || {}) }, cache: 'no-store' });
     if (res.status === 404) return null;
+    // Dépôt vide (aucun commit) : rien à lire, comme un fichier absent.
+    if (res.status === 409 && !init.method) return null;
     if (!res.ok) {
       let msg = res.statusText;
       try {
