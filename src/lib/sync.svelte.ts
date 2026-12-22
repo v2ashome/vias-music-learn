@@ -5,7 +5,7 @@ import { instrumentPaths, profilPath } from './paths.ts';
 import { parseProfil, checkSeance } from './validate.ts';
 import { appendJournal } from './ia.ts';
 import { messageErreur } from './onboarding.ts';
-import type { Debrief, Instrument, Profil, SeanceEnCours } from './types.ts';
+import type { Debrief, Instrument, Profil, ResultatQuiz, SeanceEnCours } from './types.ts';
 
 type Client = ReturnType<typeof makeClient>;
 
@@ -130,6 +130,26 @@ async function syncInstrument(gh: Client, p: ProfilLocal, i: Instrument) {
     }
   }
   d.debriefs = nextD;
+
+  const quiz = await gh.listDir(P.quiz);
+  const nextQ: NonNullable<typeof d.quiz> = {};
+  for (const f of quiz.filter((f) => f.type === 'file' && f.name.endsWith('.json'))) {
+    const known = d.quiz?.[f.name];
+    if (known && (known.sha === f.sha || known.sha === '')) nextQ[f.name] = { ...known, sha: f.sha };
+    else {
+      const r = await gh.readFile(f.path);
+      let q: ResultatQuiz | null;
+      try {
+        q = r ? JSON.parse(r.text) : null;
+      } catch {
+        q = null;
+      }
+      nextQ[f.name] = { sha: f.sha, q };
+    }
+  }
+  // Une partie encore dans la file d'envoi reste visible.
+  for (const [n, v] of Object.entries(d.quiz ?? {})) if (!nextQ[n] && v.sha === '') nextQ[n] = v;
+  d.quiz = nextQ;
   save();
 }
 

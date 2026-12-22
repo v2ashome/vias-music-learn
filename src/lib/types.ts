@@ -107,3 +107,39 @@ export interface SeanceEnCours {
   douleur: boolean;
   questions: { reponse: string; vue?: boolean }[];
 }
+
+/** Une réponse du quiz du manche. */
+export interface ReponseQuiz {
+  /** 1 = Mi aigu … 6 = Mi grave. */
+  corde: number;
+  /** Case de la note demandée (la plus proche du sillet en mode « où est la note »). */
+  case: number;
+  /** Note attendue, en français (« Do♯ »). */
+  note: string;
+  /** Ce que l'élève a répondu : une note (« Ré ») ou une case (« case 4 »). */
+  reponse: string;
+  juste: boolean;
+}
+
+/** <dossier>/<instrument>/quiz/<date>-<heure>-<appareil>.json, écrit par l'appli à la fin d'une partie. */
+export interface ResultatQuiz {
+  format: 1;
+  type: 'quiz-manche';
+  instrument: string | null;
+  date: string;
+  debut: string;
+  fin: string;
+  appareil: string;
+  /** « quelle-note » : nommer la note montrée ; « ou-est-la-note » : toucher la case. */
+  exercice: 'quelle-note' | 'ou-est-la-note';
+  cases_max: number;
+  dieses: boolean;
+  cordes: number[];
+  /** Partie « Refaire mes erreurs ». */
+  reprise: boolean;
+  /** Partie arrêtée avant la fin. */
+  interrompue: boolean;
+  total: number;
+  justes: number;
+  reponses: ReponseQuiz[];
+}

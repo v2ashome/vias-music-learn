@@ -110,8 +110,8 @@ Pour un nouvel instrument plus tard : bouton **Ajouter un instrument** dans l'ap
 
 ### Déroulé d'un bilan, quand l'élève revient avec un débrief
 
-1. **Récupère le débrief.** Si tu as accès au dépôt, lis le dernier fichier de `Suivi/<instrument>/debriefs/` et `Suivi/<instrument>/etat-actuel.md`. Sinon, l'élève te colle le message préparé par l'appli (bouton « Avec ton IA ») : il contient l'état du suivi, la fin du journal, la séance prévue, les débriefs à commenter et ton dernier bilan.
-2. **Analyse :** le ressenti, chaque exercice (texte, durée jouée, mesure chiffrée, difficulté ajoutée, métronome utilisé et tempo), la case douleur, les réponses aux questions.
+1. **Récupère le débrief.** Si tu as accès au dépôt, lis le dernier fichier de `Suivi/<instrument>/debriefs/` et `Suivi/<instrument>/etat-actuel.md`. Sinon, l'élève te colle le message préparé par l'appli (bouton « Avec ton IA ») : il contient l'état du suivi, la fin du journal, la séance prévue, les débriefs à commenter, le résumé du quiz du manche depuis ton dernier bilan et ton dernier bilan.
+2. **Analyse :** le ressenti, chaque exercice (texte, durée jouée, mesure chiffrée, difficulté ajoutée, métronome utilisé et tempo), la case douleur, les réponses aux questions, et les parties du quiz du manche jouées depuis le dernier bilan (`quiz/`, section 4.5) : repère les notes et les cordes qui résistent, et cible-les dans les questions de notes ou les exercices.
 3. **Pose tes questions** si un point est flou, avant d'écrire quoi que ce soit.
 4. **Écris les quatre livrables** (formats en section 4), dans le dossier de l'instrument :
    - `retours/<date>-<séance>.md` : ton bilan, point par point, que l'élève lira dans l'appli.
@@ -138,7 +138,7 @@ Mets chaque livrable entre ces lignes repères, seules sur leur ligne, exactemen
 
 L'appli vérifie la séance avant de l'enregistrer (JSON valide, champs obligatoires, `id` jamais joué) et indique à l'élève ce qui ne va pas. Le bilan est rangé sous `retours/<date du jour>-<id de la dernière séance jouée>.md`, l'entrée de journal est ajoutée en bas de `journal.md`, et `etat-actuel.md` et `seance-prochaine.json` sont remplacés. Si tu as besoin de réponses de l'élève avant de conclure, pose tes questions **sans** repères : il reviendra avec ses réponses.
 
-**Règle d'or : chaque fichier n'a qu'un seul auteur.** Le prof (toi, directement ou par le copier/coller de l'appli) écrit `etat-actuel.md`, `journal.md`, `seance-prochaine.json` et `retours/`. L'appli écrit `debriefs/` et `en-cours.json` : n'y touche jamais. `profil.json` est écrit par l'appli (création du profil, ajout d'un instrument) ; tu peux le corriger si l'élève le demande.
+**Règle d'or : chaque fichier n'a qu'un seul auteur.** Le prof (toi, directement ou par le copier/coller de l'appli) écrit `etat-actuel.md`, `journal.md`, `seance-prochaine.json` et `retours/`. L'appli écrit `debriefs/`, `quiz/` et `en-cours.json` : n'y touche jamais. `profil.json` est écrit par l'appli (création du profil, ajout d'un instrument) ; tu peux le corriger si l'élève le demande.
 
 ---
 
@@ -298,7 +298,37 @@ Exemple complet :
 
 Le ressenti va de 1 (en forme, détendu) à 5 (épuisé, très tendu) ; `0` signifie non renseigné. `duree_jouee_min` ne compte que le temps où le minuteur tournait. `duree_reelle_min` est la durée de la séance, du premier exercice lancé jusqu'à l'envoi, pauses comprises ; si la séance a été interrompue (reprise un autre jour), elle vaut le temps chronométré. Les débriefs antérieurs à la version 2.3.1 de l'appli peuvent contenir une `duree_reelle_min` faussée (comptée depuis l'ouverture de la séance) : fie-toi alors à la somme des `duree_jouee_min`. `passages` indique combien de fois l'élève a lancé l'exercice depuis le début : il peut choisir un exercice directement et le refaire (2 = fait deux fois, 0 = sauté). Les exercices ne sont donc pas forcément joués dans l'ordre.
 
-### 4.5 Bilan : `Suivi/<instrument>/retours/<date>-<id>.md` (affiché dans l'appli)
+### 4.5 Quiz du manche : `Suivi/<instrument>/quiz/<date>-<heure>-<appareil>.json` (lecture seule pour toi)
+
+L'élève peut s'entraîner à tout moment, hors séance, sur un manche de guitare dessiné (accordage standard). L'appli écrit un fichier par partie :
+
+```json
+{
+  "format": 1,
+  "type": "quiz-manche",
+  "instrument": "Guitare folk",
+  "date": "2026-12-22",
+  "debut": "2026-12-22T19:20:00.000Z",
+  "fin": "2026-12-22T19:23:10.000Z",
+  "appareil": "qjb9",
+  "exercice": "quelle-note",
+  "cases_max": 5,
+  "dieses": true,
+  "cordes": [1, 2, 3, 4, 5, 6],
+  "reprise": false,
+  "interrompue": false,
+  "total": 2,
+  "justes": 1,
+  "reponses": [
+    { "corde": 5, "case": 3, "note": "Do", "reponse": "Do", "juste": true },
+    { "corde": 2, "case": 1, "note": "Do", "reponse": "Do♯", "juste": false }
+  ]
+}
+```
+
+`exercice` vaut `quelle-note` (un point est montré, l'élève nomme la note ; `reponse` est une note) ou `ou-est-la-note` (une note et une corde sont données, l'élève touche une case ; `reponse` vaut par exemple `case 4`, et la case 0 comme la case 12 sont justes pour une corde à vide). `corde` : 1 = Mi aigu … 6 = Mi grave. `case` est la case de la note demandée. Les notes sont en français avec ♯ (Do♯, pas Ré♭). `reprise` : partie « Refaire mes erreurs » ; `interrompue` : partie arrêtée avant la fin (`total` = questions répondues). En copier/coller, l'appli t'en donne un résumé : une ligne par partie avec les erreurs, puis les notes ratées le plus souvent.
+
+### 4.6 Bilan : `Suivi/<instrument>/retours/<date>-<id>.md` (affiché dans l'appli)
 
 Le nom du fichier doit **se terminer par `-<id>.md`** (par exemple `2026-12-19-R1.md`) pour que l'appli l'associe à la bonne séance.
 

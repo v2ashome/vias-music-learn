@@ -3,7 +3,7 @@
 import { del, get, set } from 'idb-keyval';
 import type { OptionsQuiz } from './manche.ts';
 import { DOSSIER_DEFAUT } from './paths.ts';
-import type { Debrief, Instrument, Seance, SeanceEnCours } from './types.ts';
+import type { Debrief, Instrument, ResultatQuiz, Seance, SeanceEnCours } from './types.ts';
 
 const KEY = 'vml-state-v2';
 const KEY_V1 = 'vml-state-v1';
@@ -33,6 +33,8 @@ export interface DonneesInstrument {
   debriefs: Record<string, { sha: string; d: Debrief | null }>;
   sent: { id: string; date: string; path: string }[];
   current: SeanceEnCours | null;
+  /** Parties du quiz du manche (absent dans les états enregistrés avant 2.7). */
+  quiz?: Record<string, { sha: string; q: ResultatQuiz | null }>;
 }
 
 export interface ProfilLocal {

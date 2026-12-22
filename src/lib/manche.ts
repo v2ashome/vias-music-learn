@@ -1,5 +1,6 @@
 // Quiz des notes sur le manche : fonctions pures, testées. Guitare en accordage standard.
 import { NOTES, GUITARE_STANDARD, type Corde } from './pitch.ts';
+import type { ResultatQuiz } from './types.ts';
 
 export type Mode = 'note' | 'case';
 
@@ -122,4 +123,79 @@ export function explication(q: Question): string {
 /** Vérifie une réponse. Mode « note » : l'indice choisi. Mode « case » : la case touchée sur la bonne corde. */
 export function juste(q: Question, mode: Mode, reponse: number, caseMax: number): boolean {
   return mode === 'note' ? reponse === q.note : casesDeLaNote(q.corde, q.note, caseMax).includes(reponse);
+}
+
+export interface Partie {
+  options: OptionsQuiz;
+  questions: Question[];
+  /** Réponse donnée à chaque question posée (indice de note, ou case touchée). */
+  reponses: number[];
+  debut: Date;
+  fin: Date;
+  reprise: boolean;
+}
+
+const hhmmss = (d: Date) =>
+  [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, '0')).join('');
+
+/** Nom du fichier : <date>-<heure>-<appareil>.json (deux parties ne peuvent pas avoir le même). */
+export const nomQuiz = (date: string, fin: Date, appareil: string) => `${date}-${hhmmss(fin)}-${appareil}.json`;
+
+/** Fichier de résultat d'une partie, pour le suivi. Seules les questions répondues comptent. */
+export function resultatQuiz(p: Partie, date: string, instrument: string | null, appareil: string): ResultatQuiz {
+  const o = p.options;
+  const reponses = p.reponses.map((r, k) => {
+    const q = p.questions[k];
+    return {
+      corde: q.corde,
+      case: q.case,
+      note: NOTES[q.note],
+      reponse: o.mode === 'note' ? NOTES[r] : `case ${r}`,
+      juste: juste(q, o.mode, r, o.caseMax),
+    };
+  });
+  return {
+    format: 1,
+    type: 'quiz-manche',
+    instrument,
+    date,
+    debut: p.debut.toISOString(),
+    fin: p.fin.toISOString(),
+    appareil,
+    exercice: o.mode === 'note' ? 'quelle-note' : 'ou-est-la-note',
+    cases_max: o.caseMax,
+    dieses: o.dieses,
+    cordes: [...o.cordes].sort(),
+    reprise: p.reprise,
+    interrompue: reponses.length < p.questions.length,
+    total: reponses.length,
+    justes: reponses.filter((r) => r.juste).length,
+    reponses,
+  };
+}
+
+const jj = (date: string) => date.slice(8, 10) + '/' + date.slice(5, 7);
+const libelle = (e: ResultatQuiz['exercice']) => (e === 'quelle-note' ? 'Quelle note ?' : 'Où est la note ?');
+
+/** Résumé lisible des parties pour l'IA : une ligne par partie, puis les notes ratées le plus souvent. */
+export function resumeQuiz(parties: ResultatQuiz[]): string {
+  if (!parties.length) return '';
+  const lignes = parties.map((r) => {
+    const reglages = `cases 0 à ${r.cases_max}, ${r.dieses ? 'avec dièses' : 'naturelles'}, cordes ${r.cordes.join(' ')}`;
+    const fautes = r.reponses
+      .filter((x) => !x.juste)
+      .map((x) => `${nomCorde(x.corde)} case ${x.case} = ${x.note}, répondu ${x.reponse}`);
+    const etat = [r.reprise ? 'reprise des erreurs' : '', r.interrompue ? 'arrêtée avant la fin' : '']
+      .filter(Boolean)
+      .join(', ');
+    return `- ${jj(r.date)} · ${libelle(r.exercice)} · ${reglages} · ${r.justes}/${r.total}${etat ? ` (${etat})` : ''}${
+      fautes.length ? ` · erreurs : ${fautes.join(' ; ')}` : ''
+    }`;
+  });
+  const compte = new Map<string, number>();
+  for (const r of parties)
+    for (const x of r.reponses.filter((y) => !y.juste)) compte.set(x.note, (compte.get(x.note) ?? 0) + 1);
+  const pires = [...compte.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5);
+  if (pires.length) lignes.push(`- Notes ratées le plus souvent : ${pires.map(([n, k]) => `${n} (${k})`).join(', ')}`);
+  return lignes.join('\n');
 }

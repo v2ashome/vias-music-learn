@@ -40,6 +40,7 @@ Un dossier `Suivi/` (modifiable dans les réglages) contient `profil.json` et un
 | `Suivi/<instrument>/retours/<date>-<séance>.md`               | le prof   | Bilan de la séance                                        |
 | `Suivi/<instrument>/journal.md`, `etat-actuel.md`             | le prof   | Journal et état du suivi                                  |
 | `Suivi/<instrument>/en-cours.json`                            | l'appli   | Séance commencée, pour la reprendre sur un autre appareil |
+| `Suivi/<instrument>/quiz/<date>-<heure>-<appareil>.json`      | l'appli   | Une partie du quiz du manche, avec chaque réponse         |
 
 Le prof écrit directement dans le dépôt, ou passe par le copier/coller de l'appli, qui écrit ses fichiers pour lui.
 Chaque fichier n'a qu'un seul auteur : aucun conflit de synchronisation possible en usage normal.

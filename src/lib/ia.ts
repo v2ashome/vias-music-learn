@@ -16,6 +16,8 @@ export interface Contexte {
   /** Débriefs pas encore commentés par le prof, du plus ancien au plus récent. */
   debriefs: Debrief[];
   dernierBilan: string;
+  /** Résumé des parties du quiz du manche depuis le dernier bilan (voir resumeQuiz). */
+  quiz?: string;
 }
 
 // Les contenus collés peuvent eux-mêmes contenir des blocs ``` (tablatures) : on les entoure de ````.
@@ -84,6 +86,14 @@ export function buildPrompt(c: Contexte): string {
     for (const d of c.debriefs) p.push(bloc('json', JSON.stringify(d, null, 2)));
     p.push(
       "Ressenti de 1 (en forme, détendu) à 5 (épuisé, très tendu), 0 = non renseigné. duree_jouee_min ne compte que le temps où le minuteur tournait ; duree_reelle_min = durée de la séance depuis le premier exercice lancé (avant la version 2.3.1, elle pouvait être faussée : fie-toi alors à la somme des duree_jouee_min) ; passages = nombre de fois où l'exercice a été lancé depuis le début (0 = sauté, 2 = refait).",
+    );
+  }
+  if (c.quiz?.trim()) {
+    p.push(
+      '',
+      '## Quiz des notes sur le manche (depuis ton dernier bilan)',
+      "Parties jouées dans l'appli, entre deux séances. Sers-t'en pour cibler les notes et les cordes qui résistent (questions de notes, exercices).",
+      c.quiz.trim(),
     );
   }
   if (c.dernierBilan.trim()) p.push('', '## Ton dernier bilan', bloc('markdown', c.dernierBilan));

@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ## Non publié
 
+## 2.7.0 — 2026-12-22
+
+### Ajouté
+
+- Les parties du quiz du manche partent dans le suivi : un fichier par partie dans `Suivi/<instrument>/quiz/`, avec le score et chaque réponse (corde, case, note attendue, réponse donnée). Une partie arrêtée en cours est envoyée aussi, avec les questions répondues. Hors ligne, elle part au retour du réseau.
+- Le message « Avec ton IA » contient le résumé des parties jouées depuis le dernier bilan (erreurs détaillées, notes ratées le plus souvent), pour que le prof cible les notes qui résistent.
+- MANUEL-IA (section 4.5), README : format du fichier de quiz.
+
 ## 2.6.0 — 2026-12-22
 
 ### Ajouté

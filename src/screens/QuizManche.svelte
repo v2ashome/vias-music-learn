@@ -3,6 +3,8 @@
   import { NOTES } from '../lib/pitch.ts';
   import { tirer, juste, explication, nomCorde, nomComplet, casesDeLaNote, positions } from '../lib/manche.ts';
   import Manche from '../components/Manche.svelte';
+  import { enregistrerQuiz } from '../lib/quiz-suivi.ts';
+  import { net } from '../lib/sync.svelte.ts';
 
   const NB = 10;
   const NATURELLES = [0, 2, 4, 5, 7, 9, 11];
@@ -17,6 +19,11 @@
   let erreurs = $state([]);
   let score = $state(0);
   let suite = null;
+  // Pour le suivi : réponses données, début, partie « Refaire mes erreurs ».
+  let donnees = [];
+  let debut = new Date();
+  let reprise = false;
+  let envoye = $state(false);
 
   const q = $derived(questions[i]);
   const possible = $derived(positions(o).length > 0);
@@ -29,6 +36,10 @@
   function demarrer(liste) {
     memoriser();
     questions = liste ?? tirer(o, NB);
+    reprise = !!liste;
+    donnees = [];
+    debut = new Date();
+    envoye = false;
     i = 0;
     score = 0;
     erreurs = [];
@@ -40,6 +51,7 @@
     if (reponse || !q) return;
     const ok = juste(q, o.mode, valeur, o.caseMax);
     reponse = { valeur, ok };
+    donnees.push(valeur);
     if (ok) {
       score++;
       suite = setTimeout(suivant, 700);
@@ -49,8 +61,24 @@
   function suivant() {
     clearTimeout(suite);
     reponse = null;
-    if (i + 1 >= questions.length) etape = 'fin';
-    else i++;
+    if (i + 1 >= questions.length) {
+      etape = 'fin';
+      envoyer();
+    } else i++;
+  }
+
+  /** Envoie la partie dans le suivi (le prof s'en sert pour cibler les notes qui résistent). */
+  function envoyer() {
+    if (!donnees.length) return;
+    envoye = !!enregistrerQuiz({
+      options: $state.snapshot(o),
+      questions: $state.snapshot(questions).slice(0, donnees.length),
+      reponses: [...donnees],
+      debut,
+      fin: new Date(),
+      reprise,
+    });
+    donnees = [];
   }
 
   function basculerCorde(n) {
@@ -183,6 +211,13 @@
     <div class="card stack" style="align-items: center; text-align: center">
       <div class="quiet small">Score</div>
       <div style="font-size: 48px; font-weight: 700; color: var(--accent)">{score} / {questions.length}</div>
+      {#if envoye}
+        <div class="quiet small">
+          {net.online
+            ? 'Résultat envoyé dans ton suivi, pour ton prof.'
+            : 'Résultat enregistré : il partira dans ton suivi au retour du réseau.'}
+        </div>
+      {/if}
     </div>
     {#if erreurs.length}
       <div class="card stack">
@@ -208,6 +243,7 @@
       class="btn"
       onclick={() => {
         clearTimeout(suite);
+        envoyer();
         etape = 'reglage';
       }}
     >
