@@ -18,6 +18,7 @@
   import IA from './screens/IA.svelte';
   import Accordeur from './screens/Accordeur.svelte';
   import Assistant from './screens/Assistant.svelte';
+  import QuizManche from './screens/QuizManche.svelte';
   import { ouvrirAccordeur } from './lib/accordeur-nav.ts';
 
   const screens = {
@@ -36,6 +37,7 @@
     ia: IA,
     accordeur: Accordeur,
     assistant: Assistant,
+    quizmanche: QuizManche,
   };
   const Screen = $derived(screens[app.screen] || Home);
 

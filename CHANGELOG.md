@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ## Non publié
 
+## 2.6.0 — 2026-12-22
+
+### Ajouté
+
+- Quiz des notes sur un manche dessiné (accueil › « Quiz des notes sur le manche »). Deux exercices : « Quelle note ? » (un point sur le manche, choisir la note) et « Où est la note ? » (toucher la bonne case sur la corde indiquée ; case 0 et case 12 acceptées toutes les deux). Réglages : cases 0 à 3, 5, 7 ou 12, notes naturelles ou avec dièses, cordes au choix ; ils sont retenus d'une partie à l'autre. Parties de 10 questions, cordes variées. À chaque erreur, le comptage depuis la corde à vide est détaillé, avec un rappel quand on passe Mi → Fa ou Si → Do (pas de dièse entre les deux). En fin de partie : score, liste « À revoir » et « Refaire mes erreurs ». Les résultats restent sur l'appareil.
+
 ## 2.5.0 — 2026-12-22
 
 ### Ajouté
