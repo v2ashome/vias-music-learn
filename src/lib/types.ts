@@ -85,7 +85,10 @@ export interface Debrief {
 /** État local d'une séance en cours (partagé via en-cours.json). */
 export interface SeanceEnCours {
   seanceId: string;
+  /** Ouverture de la séance (bouton Commencer). */
   debut: string;
+  /** Premier lancement d'un minuteur : début réel du jeu. */
+  premierDemarrage?: string;
   screen?: string;
   majLe?: string;
   ressenti: { fatigue: number; tension: number; note: string };

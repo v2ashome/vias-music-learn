@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Seance, SeanceEnCours } from '../src/lib/types.ts';
-import { buildDebrief, debriefName, findRetour } from '../src/lib/debrief.ts';
+import { buildDebrief, debriefName, dureeSeance, findRetour, INTERRUPTION_MIN } from '../src/lib/debrief.ts';
 
 const champs = { cordes: 'Mi', frettes: '1', doigts: '1', objectif: 'net' };
 const seance: Seance = {
@@ -91,6 +91,23 @@ describe('buildDebrief', () => {
     });
     expect(d.instrument).toBeNull();
     expect(d.questions).toEqual([]);
+  });
+});
+
+describe('durée de la séance', () => {
+  const fin = new Date('2026-12-21T19:49:04Z');
+  const ouverte = { ...current, debut: '2026-12-18T17:52:23Z' };
+  it("compte depuis le premier exercice lancé, pas depuis l'ouverture", () => {
+    const c = { ...ouverte, premierDemarrage: '2026-12-21T19:25:00Z' };
+    const d = buildDebrief({ seance, current: c, device: 'a', date: '2026-12-21', fin });
+    expect(d.duree_reelle_min).toBe(24);
+    expect(d.debut).toBe('2026-12-21T19:25:00Z');
+  });
+  it('séance interrompue (reprise un autre jour) : garde le temps chronométré', () => {
+    expect(dureeSeance({ ...ouverte, premierDemarrage: '2026-12-19T10:00:00Z' }, fin).minutes).toBe(3);
+  });
+  it('séance commencée avant la 2.4 sans premier démarrage noté : pas de durée de plusieurs jours', () => {
+    expect(dureeSeance(ouverte, fin).minutes).toBeLessThan(INTERRUPTION_MIN);
   });
 });
 

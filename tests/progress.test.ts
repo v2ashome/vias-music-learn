@@ -48,7 +48,7 @@ describe('progression', () => {
 
   it('compte séances, minutes et série', () => {
     expect(pr.seances).toBe(2);
-    expect(pr.minutes).toBe(40);
+    expect(pr.minutes).toBe(14); // 4,5 + 4,5 + 4,5 min chronométrées
     expect(pr.serie).toBe(2);
     expect(pr.derniere).toBe('2026-12-21');
   });
@@ -62,6 +62,14 @@ describe('progression', () => {
   });
   it('compte les notes justes sans tenir compte de la casse ni des questions sans réponse', () => {
     expect(pr.notes).toEqual({ justes: 2, total: 2 });
+  });
+  it('temps de pratique = temps chronométré, même si duree_reelle_min est faussée (cas réel de R1)', () => {
+    const r1 = deb('2026-12-21', 'R1', {
+      debut: '2026-12-18T17:52:23.692Z',
+      duree_reelle_min: 4437,
+      exercices: [3, 6, 4, 2, 3].map((m, i) => ex(`Ex ${i}`, null, null, { duree_jouee_min: m })),
+    });
+    expect(progression([r1]).minutes).toBe(18);
   });
   it('compte les passages : refait = 2, sauté = 0', () => {
     const p = progression([

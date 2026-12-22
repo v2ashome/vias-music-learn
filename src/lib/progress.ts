@@ -84,7 +84,11 @@ export function progression(debriefs: Debrief[], now: Date = new Date()): Progre
   });
   return {
     seances: list.length,
-    minutes: Math.round(list.reduce((a, d) => a + (Number(d.duree_reelle_min) || 0), 0)),
+    // Temps chronométré des exercices : fiable même pour les débriefs dont duree_reelle_min est faussée
+    // (séance ouverte un jour et jouée un autre, avant la 2.4).
+    minutes: Math.round(
+      list.reduce((a, d) => a + (d.exercices || []).reduce((b, e) => b + (Number(e.duree_jouee_min) || 0), 0), 0),
+    ),
     serie: streak(
       list.map((d) => d.date),
       now,

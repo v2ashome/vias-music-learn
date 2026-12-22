@@ -294,7 +294,7 @@ Exemple complet :
 }
 ```
 
-Le ressenti va de 1 (en forme, détendu) à 5 (épuisé, très tendu) ; `0` signifie non renseigné. `duree_jouee_min` ne compte que le temps où le minuteur tournait. `passages` indique combien de fois l'élève a lancé l'exercice depuis le début : il peut choisir un exercice directement et le refaire (2 = fait deux fois, 0 = sauté). Les exercices ne sont donc pas forcément joués dans l'ordre.
+Le ressenti va de 1 (en forme, détendu) à 5 (épuisé, très tendu) ; `0` signifie non renseigné. `duree_jouee_min` ne compte que le temps où le minuteur tournait. `duree_reelle_min` est la durée de la séance, du premier exercice lancé jusqu'à l'envoi, pauses comprises ; si la séance a été interrompue (reprise un autre jour), elle vaut le temps chronométré. Les débriefs antérieurs à la version 2.3.1 de l'appli peuvent contenir une `duree_reelle_min` faussée (comptée depuis l'ouverture de la séance) : fie-toi alors à la somme des `duree_jouee_min`. `passages` indique combien de fois l'élève a lancé l'exercice depuis le début : il peut choisir un exercice directement et le refaire (2 = fait deux fois, 0 = sauté). Les exercices ne sont donc pas forcément joués dans l'ordre.
 
 ### 4.5 Bilan : `Suivi/<instrument>/retours/<date>-<id>.md` (affiché dans l'appli)
 

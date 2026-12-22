@@ -4,6 +4,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ## Non publié
 
+## 2.3.1 — 2026-12-22
+
+### Corrigé
+
+- Temps de pratique : la durée d'une séance comptait depuis le bouton Commencer, même si la séance avait été ouverte des jours plus tôt (R1 : 4 437 minutes au lieu d'environ 25). Elle compte maintenant depuis le premier exercice lancé ; si la séance a été interrompue (plus de 3 h d'écart avec le temps chronométré), elle vaut le temps chronométré.
+- Écran Progrès : le temps de pratique additionne le temps chronométré des exercices, ce qui corrige aussi les séances déjà envoyées, sans toucher à leurs fichiers.
+
 ## 2.3.0 — 2026-12-21
 
 ### Ajouté
