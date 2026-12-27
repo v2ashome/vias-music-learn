@@ -121,3 +121,11 @@ export function propositionsEnAttente(
     .sort((a, b) => a[0].localeCompare(b[0]))
     .map(([nom, p]) => ({ nom, p }));
 }
+
+const norme = (t: string) => t.toLocaleLowerCase('fr').replace(/\s+/g, ' ').trim();
+const cle = (m: Morceau) => `${norme(m.titre)}|${norme(m.artiste)}`;
+
+/** Les autres versions d'un morceau : même titre et même artiste, pour un autre instrument. */
+export function autresVersions(b: Bibliotheque | null, m: Morceau): Morceau[] {
+  return (b?.morceaux ?? []).filter((x) => x.id !== m.id && cle(x) === cle(m));
+}

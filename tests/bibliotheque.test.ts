@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  autresVersions,
   checkBibliotheque,
   lireBibliotheque,
   nomProposition,
@@ -101,5 +102,15 @@ describe('propositions', () => {
     const props = { '2026-12-27-dream-on-dv.json': p, 'x.json': null };
     expect(propositionsEnAttente(props, null).map((x) => x.nom)).toEqual(['2026-12-27-dream-on-dv.json']);
     expect(propositionsEnAttente(props, bib(m({ proposition: '2026-12-27-dream-on-dv.json' })))).toEqual([]);
+  });
+});
+
+describe('versions', () => {
+  it("retrouve la version d'un autre instrument (même titre et artiste)", () => {
+    const folk = m({ id: 'e', titre: 'Everytime', artiste: 'Britney Spears', instrument: 'folk' });
+    const elec = m({ id: 'e-el', titre: 'everytime ', artiste: 'Britney  Spears', instrument: 'strat' });
+    const autre = m({ id: 'x', titre: 'Autre', instrument: 'strat' });
+    expect(autresVersions(bib(folk, elec, autre), folk).map((x) => x.id)).toEqual(['e-el']);
+    expect(autresVersions(bib(autre), autre)).toEqual([]);
   });
 });
