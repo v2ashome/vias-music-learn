@@ -4,6 +4,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ## Non publié
 
+## 2.9.1 — 2026-12-27
+
+### Ajouté
+
+- Bibliothèque : quand un morceau a une fiche par instrument (même titre et même artiste, par exemple une version folk et une version électrique), la fiche propose un bouton « Autre version ».
+- MANUEL-IA : une fiche par instrument quand le jeu diffère selon la guitare.
+
 ## 2.9.0 — 2026-12-27
 
 ### Ajouté

@@ -414,6 +414,8 @@ Pour y répondre : vérifie la tablature et le tempo (cite ta source dans `sourc
 }
 ```
 
+**Une fiche par instrument quand le jeu diffère.** Si un morceau se joue autrement selon la guitare (accords, voicings, technique, son), fais une fiche par instrument, avec le même `titre` et le même `artiste` et un `id` différent (par exemple `everytime` et `everytime-electrique`). L'appli relie ces fiches par un bouton « Autre version ». Si le jeu est le même, une seule fiche suffit, sans `instrument`.
+
 Champs obligatoires : `id` (minuscules, chiffres, tirets, unique), `titre`, `artiste`, `statut` (`a-apprendre`, `en-cours` ou `acquis`). Tous les autres sont facultatifs. `tempo_bpm` (20 à 300) et `mesure` (mêmes valeurs que le métronome des séances) règlent le métronome de la fiche. N'y mets un tempo que s'il est vérifié ; la règle du métronome propre à l'élève (`etat-actuel.md`) s'applique aussi ici. Dans `son`, `reglages` et les `reglages` de chaque effet associent un nom à une valeur, affichés dans l'ordre donné : écris les noms tels qu'ils apparaissent sur l'appareil ou dans son appli. Les réglages de son sont toujours des valeurs exactes.
 
 ## 5. Vérifications avant de livrer une séance

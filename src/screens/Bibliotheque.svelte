@@ -2,7 +2,14 @@
   import { app, go, save, profil, today } from '../lib/store.svelte.ts';
   import { sync } from '../lib/sync.svelte.ts';
   import { bibliothequePaths } from '../lib/paths.ts';
-  import { parStatut, propositionsEnAttente, proposition, nomProposition, STATUTS } from '../lib/bibliotheque.ts';
+  import {
+    parStatut,
+    propositionsEnAttente,
+    proposition,
+    nomProposition,
+    autresVersions,
+    STATUTS,
+  } from '../lib/bibliotheque.ts';
   import Metronome from '../components/Metronome.svelte';
   import NoteDictee from '../components/NoteDictee.svelte';
 
@@ -124,6 +131,16 @@
     <h1 style="margin-top: -6px">{m.titre}</h1>
     <div class="quiet" style="margin-top: -8px">{m.artiste}{m.interprete ? ` · joué par ${m.interprete}` : ''}</div>
     {#if meta(m)}<div class="small">{meta(m)}</div>{/if}
+    {#if autresVersions(b, m).length}
+      <div class="row" style="gap: 8px; flex-wrap: wrap">
+        <span class="quiet small">Autre version :</span>
+        {#each autresVersions(b, m) as v (v.id)}
+          <button class="btn sm" onclick={() => ouvrir(v)}>
+            {v.instrument ? nomInstrument(v.instrument) : v.titre} ›
+          </button>
+        {/each}
+      </div>
+    {/if}
     {#if m.note}<div class="card small">{m.note}</div>{/if}
 
     {#each m.passages ?? [] as x, k (k)}
