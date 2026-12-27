@@ -122,6 +122,9 @@
   {/if}
   {#if net.error}<div class="card small" style="color: var(--bad)">{net.error}</div>{/if}
   {#if ins && !d?.current}
+    <button class="card small" style="text-align: left" onclick={() => go('bibliotheque')}>
+      Bibliothèque de morceaux{p?.biblio?.b?.morceaux.length ? ` (${p.biblio.b.morceaux.length})` : ''} ›
+    </button>
     <button class="card small" style="text-align: left" onclick={() => go('quizmanche')}>
       Quiz des notes sur le manche ›
     </button>

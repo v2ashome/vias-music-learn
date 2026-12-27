@@ -4,10 +4,11 @@ import { REQUIRED_FIELDS } from '../src/lib/debrief.ts';
 import { buildDebrief } from '../src/lib/debrief.ts';
 import { checkSeance, parseProfil } from '../src/lib/validate.ts';
 import { resultatQuiz } from '../src/lib/manche.ts';
+import { checkBibliotheque, proposition } from '../src/lib/bibliotheque.ts';
 
 describe('MANUEL-IA.md', () => {
-  it('contient des exemples JSON valides (profil, séance, débrief et quiz)', () => {
-    expect(exemplesJson).toHaveLength(4);
+  it('contient des exemples JSON valides (profil, séance, débrief, quiz, proposition, bibliothèque)', () => {
+    expect(exemplesJson).toHaveLength(6);
     for (const j of exemplesJson) expect(() => JSON.parse(j)).not.toThrow();
   });
 
@@ -93,5 +94,24 @@ describe('MANUEL-IA.md', () => {
     expect(Object.keys(exemple).sort()).toEqual(Object.keys(r).sort());
     expect(Object.keys(exemple.reponses[0]).sort()).toEqual(Object.keys(r.reponses[0]).sort());
     expect(JSON.parse(JSON.stringify(r))).toEqual(exemple);
+  });
+
+  it("donne une bibliothèque d'exemple acceptée par l'appli", () => {
+    const b = objets.find((o) => Array.isArray(o.morceaux));
+    expect(checkBibliotheque(b)).toEqual([]);
+    expect(b.morceaux[0].son.reglages).toBeDefined();
+  });
+
+  it("décrit la proposition de morceau telle que l'appli la produit", () => {
+    const exemple = objets.find((o) => o.type === 'proposition-morceau');
+    const p = proposition(
+      { titre: exemple.titre, artiste: exemple.artiste, source: exemple.source, souhait: exemple.souhait },
+      exemple.date,
+      exemple.instrument,
+      exemple.appareil,
+    );
+    expect(p).toEqual(exemple);
+    const b = objets.find((o) => Array.isArray(o.morceaux));
+    expect(b.morceaux[0].proposition).toBe(`${exemple.date}-titre-du-morceau-${exemple.appareil}.json`);
   });
 });

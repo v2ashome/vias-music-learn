@@ -133,12 +133,14 @@ Mets chaque livrable entre ces lignes repères, seules sur leur ligne, exactemen
 (etat-actuel.md complet, mis à jour)
 === JOURNAL ===
 (uniquement la nouvelle entrée du journal)
+=== BIBLIOTHEQUE ===
+(facultatif : bibliotheque.json complet, section 4.7, seulement si tu le modifies)
 === FIN ===
 ```
 
-L'appli vérifie la séance avant de l'enregistrer (JSON valide, champs obligatoires, `id` jamais joué) et indique à l'élève ce qui ne va pas. Le bilan est rangé sous `retours/<date du jour>-<id de la dernière séance jouée>.md`, l'entrée de journal est ajoutée en bas de `journal.md`, et `etat-actuel.md` et `seance-prochaine.json` sont remplacés. Si tu as besoin de réponses de l'élève avant de conclure, pose tes questions **sans** repères : il reviendra avec ses réponses.
+L'appli vérifie la séance avant de l'enregistrer (JSON valide, champs obligatoires, `id` jamais joué) et indique à l'élève ce qui ne va pas. Le bilan est rangé sous `retours/<date du jour>-<id de la dernière séance jouée>.md`, l'entrée de journal est ajoutée en bas de `journal.md`, et `etat-actuel.md`, `seance-prochaine.json` et `bibliotheque.json` sont remplacés. Si tu as besoin de réponses de l'élève avant de conclure, pose tes questions **sans** repères : il reviendra avec ses réponses.
 
-**Règle d'or : chaque fichier n'a qu'un seul auteur.** Le prof (toi, directement ou par le copier/coller de l'appli) écrit `etat-actuel.md`, `journal.md`, `seance-prochaine.json` et `retours/`. L'appli écrit `debriefs/`, `quiz/` et `en-cours.json` : n'y touche jamais. `profil.json` est écrit par l'appli (création du profil, ajout d'un instrument) ; tu peux le corriger si l'élève le demande.
+**Règle d'or : chaque fichier n'a qu'un seul auteur.** Le prof (toi, directement ou par le copier/coller de l'appli) écrit `etat-actuel.md`, `journal.md`, `seance-prochaine.json`, `retours/` et `Suivi/bibliotheque.json`. L'appli écrit `debriefs/`, `quiz/`, `en-cours.json` et `Suivi/bibliotheque/propositions/` : n'y touche jamais. `profil.json` est écrit par l'appli (création du profil, ajout d'un instrument) ; tu peux le corriger si l'élève le demande.
 
 ---
 
@@ -351,6 +353,68 @@ Ce qui évolue et pourquoi.
 ```
 
 ---
+
+### 4.7 Bibliothèque de morceaux : `Suivi/bibliotheque.json` (écrit par le prof) et `Suivi/bibliotheque/propositions/` (écrit par l'appli)
+
+La bibliothèque est commune aux instruments du profil. L'élève y retrouve chaque morceau : passages travaillés avec leur tablature, tempo, réglages exacts du son, et un métronome. Il peut aussi **proposer un morceau** depuis l'appli. Sa proposition arrive dans `Suivi/bibliotheque/propositions/<date>-<titre>-<appareil>.json` :
+
+```json
+{
+  "format": 1,
+  "type": "proposition-morceau",
+  "date": "2026-12-27",
+  "appareil": "qjb9",
+  "titre": "Titre du morceau",
+  "artiste": "Artiste",
+  "instrument": "guitare-electrique",
+  "source": "https://exemple.org/tablature",
+  "souhait": "L'intro en arpèges"
+}
+```
+
+Pour y répondre : vérifie la tablature et le tempo (cite ta source dans `source`), choisis un tout petit passage à son niveau pour la fin de séance, puis ajoute le morceau à `bibliotheque.json` avec `"proposition"` égal au nom du fichier de proposition (sans lui, l'appli continue d'afficher la proposition « en attente »). En copier/coller, renvoie le fichier complet dans le bloc `BIBLIOTHEQUE`.
+
+```json
+{
+  "format": 1,
+  "morceaux": [
+    {
+      "id": "titre-du-morceau",
+      "titre": "Titre du morceau",
+      "artiste": "Artiste",
+      "interprete": "Guitariste du morceau",
+      "instrument": "guitare-electrique",
+      "statut": "en-cours",
+      "tonalite": "La mineur",
+      "mesure": "4/4",
+      "source": "Tablature vérifiée sur deux sources (à citer)",
+      "note": "Exemple fictif : tablature et réglages à remplacer par les vrais, vérifiés.",
+      "proposition": "2026-12-27-titre-du-morceau-qjb9.json",
+      "passages": [
+        {
+          "titre": "Intro, deux premières mesures",
+          "consigne": "Pouce sur la basse, puis index, majeur, annulaire. Lentement, chaque note doit sonner.",
+          "tab": "e|--------0-------|\nB|------1---1-----|\nG|----2-------2---|\nD|--3-----------3-|"
+        }
+      ],
+      "son": {
+        "appareil": "Boss Katana:Go",
+        "memoire": "PIANO",
+        "type_ampli": "Clean",
+        "reglages": { "Gain": "25", "Volume": "à l'aise au casque", "Bass": "45", "Middle": "60", "Treble": "50" },
+        "effets": [
+          { "nom": "Chorus", "reglages": { "Rate": "30", "Depth": "40" } },
+          { "nom": "Reverb", "reglages": { "Level": "25" } }
+        ],
+        "guitare": "Micro manche",
+        "note": "Valeurs d'exemple : donne les tiennes, exactes et testées."
+      }
+    }
+  ]
+}
+```
+
+Champs obligatoires : `id` (minuscules, chiffres, tirets, unique), `titre`, `artiste`, `statut` (`a-apprendre`, `en-cours` ou `acquis`). Tous les autres sont facultatifs. `tempo_bpm` (20 à 300) et `mesure` (mêmes valeurs que le métronome des séances) règlent le métronome de la fiche. N'y mets un tempo que s'il est vérifié ; la règle du métronome propre à l'élève (`etat-actuel.md`) s'applique aussi ici. Dans `son`, `reglages` et les `reglages` de chaque effet associent un nom à une valeur, affichés dans l'ordre donné : écris les noms tels qu'ils apparaissent sur l'appareil ou dans son appli. Les réglages de son sont toujours des valeurs exactes.
 
 ## 5. Vérifications avant de livrer une séance
 

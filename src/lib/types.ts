@@ -143,3 +143,66 @@ export interface ResultatQuiz {
   justes: number;
   reponses: ReponseQuiz[];
 }
+
+/** Un passage d'un morceau, travaillé à part (tablature vérifiée par le prof). */
+export interface PassageMorceau {
+  titre: string;
+  tab?: string;
+  consigne?: string;
+  tempo_bpm?: number;
+}
+
+/** Réglages de son conseillés (ampli ou multi-effet), valeurs exactes. */
+export interface SonMorceau {
+  appareil: string;
+  memoire?: string;
+  type_ampli?: string;
+  /** Réglages de l'ampli, dans l'ordre d'affichage : { "Gain": "4", "Volume": "5" }. */
+  reglages?: Record<string, string | number>;
+  effets?: { nom: string; reglages?: Record<string, string | number> }[];
+  guitare?: string;
+  note?: string;
+}
+
+export interface Morceau {
+  id: string;
+  titre: string;
+  artiste: string;
+  /** Musicien à imiter (« Mick Ronson »), si utile. */
+  interprete?: string;
+  /** Instrument du profil concerné (id), ou absent pour tous. */
+  instrument?: string;
+  statut: 'a-apprendre' | 'en-cours' | 'acquis';
+  tonalite?: string;
+  accordage?: string;
+  tempo_bpm?: number;
+  mesure?: string;
+  /** D'où viennent la tablature et le tempo (vérifiés). */
+  source?: string;
+  note?: string;
+  passages?: PassageMorceau[];
+  son?: SonMorceau;
+  /** Nom du fichier de proposition de l'élève auquel ce morceau répond. */
+  proposition?: string;
+}
+
+/** <dossier>/bibliotheque.json, écrit par le prof. */
+export interface Bibliotheque {
+  format: 1;
+  morceaux: Morceau[];
+}
+
+/** <dossier>/bibliotheque/propositions/<date>-<titre>-<appareil>.json, écrit par l'appli. */
+export interface PropositionMorceau {
+  format: 1;
+  type: 'proposition-morceau';
+  date: string;
+  appareil: string;
+  titre: string;
+  artiste: string;
+  instrument: string | null;
+  /** Lien ou tablature collée. */
+  source: string;
+  /** Ce que l'élève veut travailler. */
+  souhait: string;
+}

@@ -87,13 +87,18 @@
           </li>{/if}
         {#if plan.etat}<li>État du suivi mis à jour</li>{/if}
         {#if plan.journal}<li>Nouvelle entrée du journal</li>{/if}
+        {#if plan.bibliotheque}<li>
+            Bibliothèque : {plan.bibliotheque.morceaux.length} morceau{plan.bibliotheque.morceaux.length > 1 ? 'x' : ''}
+          </li>{/if}
       </ul>
       {#each plan.avertissements as a, k (k)}<div class="small quiet">{a}</div>{/each}
       {#each plan.erreurs as e, k (k)}<div class="small" style="color: var(--bad)">{e}</div>{/each}
       <button
         class="btn primary"
         onclick={valider}
-        disabled={busy || plan.erreurs.length > 0 || !(plan.bilan || plan.seance || plan.etat || plan.journal)}
+        disabled={busy ||
+          plan.erreurs.length > 0 ||
+          !(plan.bilan || plan.seance || plan.etat || plan.journal || plan.bibliotheque)}
       >
         Enregistrer dans le dépôt
       </button>

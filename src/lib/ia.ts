@@ -1,10 +1,11 @@
 // Copier/coller avec n'importe quelle IA : message à copier, lecture de la réponse.
 import { checkSeance } from './validate.ts';
-import type { Debrief, Seance } from './types.ts';
+import { checkBibliotheque } from './bibliotheque.ts';
+import type { Bibliotheque, Debrief, PropositionMorceau, Seance } from './types.ts';
 
 export const MANUEL_URL = 'https://raw.githubusercontent.com/v2ashome/vias-music-learn/main/MANUEL-IA.md';
 
-export const SECTIONS = ['BILAN', 'SEANCE', 'ETAT', 'JOURNAL'] as const;
+export const SECTIONS = ['BILAN', 'SEANCE', 'ETAT', 'JOURNAL', 'BIBLIOTHEQUE'] as const;
 export type Section = (typeof SECTIONS)[number];
 
 export interface Contexte {
@@ -18,6 +19,9 @@ export interface Contexte {
   dernierBilan: string;
   /** Résumé des parties du quiz du manche depuis le dernier bilan (voir resumeQuiz). */
   quiz?: string;
+  /** Bibliothèque de morceaux actuelle, et propositions de l'élève sans réponse. */
+  bibliotheque?: Bibliotheque | null;
+  propositions?: { nom: string; p: PropositionMorceau }[];
 }
 
 // Les contenus collés peuvent eux-mêmes contenir des blocs ``` (tablatures) : on les entoure de ````.
@@ -67,6 +71,8 @@ export function buildPrompt(c: Contexte): string {
     '(le fichier etat-actuel.md complet, mis à jour)',
     '=== JOURNAL ===',
     '(uniquement la nouvelle entrée du journal)',
+    '=== BIBLIOTHEQUE ===',
+    '(facultatif : le fichier bibliotheque.json complet, seulement si tu le modifies)',
     '=== FIN ===',
     '',
     'Tu peux écrire librement avant le premier repère. Je copierai ta réponse en entier avec le bouton « Copier ».',
@@ -96,6 +102,26 @@ export function buildPrompt(c: Contexte): string {
       c.quiz.trim(),
     );
   }
+  const props = c.propositions ?? [];
+  if (c.bibliotheque?.morceaux.length || props.length) {
+    p.push('', '## Bibliothèque de morceaux');
+    if (c.bibliotheque?.morceaux.length)
+      p.push('Fichier actuel (bibliotheque.json) :', bloc('json', JSON.stringify(c.bibliotheque, null, 2)));
+    if (props.length) {
+      p.push("Morceaux proposés par l'élève, en attente de ta réponse :");
+      for (const { nom, p: x } of props)
+        p.push(
+          `- ${x.titre} (${x.artiste})${x.souhait ? ` : ${x.souhait}` : ''} [proposition : ${nom}]`,
+          ...(x.source ? [bloc('text', x.source)] : []),
+        );
+      p.push(
+        'Pour chaque proposition : vérifie la tablature et le tempo (cite ta source), choisis un petit passage à son niveau pour la fin de séance, puis ajoute le morceau à la bibliothèque avec "proposition" égal au nom indiqué entre crochets. Si tu ne peux pas vérifier, dis-le et pose tes questions.',
+      );
+    }
+    p.push(
+      'Format de bibliotheque.json : { "format": 1, "morceaux": [ { "id" (minuscules et tirets), "titre", "artiste", "statut" ("a-apprendre", "en-cours" ou "acquis"), en option "interprete", "instrument" (id), "tonalite", "accordage", "tempo_bpm", "mesure", "source", "note", "proposition", "passages": [ { "titre", "tab", "consigne", "tempo_bpm" } ], "son": { "appareil", "memoire", "type_ampli", "reglages": { "Gain": "…" }, "effets": [ { "nom", "reglages" } ], "guitare", "note" } } ] }. Les réglages de son sont des valeurs exactes. Renvoie toujours le fichier complet dans le bloc BIBLIOTHEQUE.',
+    );
+  }
   if (c.dernierBilan.trim()) p.push('', '## Ton dernier bilan', bloc('markdown', c.dernierBilan));
   return p.join('\n').trimEnd() + '\n';
 }
@@ -112,6 +138,7 @@ export interface Reponse {
   seance?: Seance;
   etat?: string;
   journal?: string;
+  bibliotheque?: Bibliotheque;
   erreurs: string[];
 }
 
@@ -162,6 +189,22 @@ export function parseReply(texte: string): Reponse {
       const pb = checkSeance(v);
       if (pb.length) r.erreurs.push(...pb.map((x) => `Séance : ${x}`));
       else r.seance = v as Seance;
+    }
+  }
+  const biblio = get('BIBLIOTHEQUE');
+  if (biblio) {
+    let v: unknown;
+    try {
+      v = JSON.parse(biblio);
+    } catch (e) {
+      r.erreurs.push(
+        `La bibliothèque n'est pas du JSON valide (${(e as Error).message}). Demande à l'IA de la corriger.`,
+      );
+    }
+    if (v !== undefined) {
+      const pb = checkBibliotheque(v);
+      if (pb.length) r.erreurs.push(...pb.map((x) => `Bibliothèque : ${x}`));
+      else r.bibliotheque = v as Bibliotheque;
     }
   }
   return r;

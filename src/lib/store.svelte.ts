@@ -3,7 +3,15 @@
 import { del, get, set } from 'idb-keyval';
 import type { OptionsQuiz } from './manche.ts';
 import { DOSSIER_DEFAUT } from './paths.ts';
-import type { Debrief, Instrument, ResultatQuiz, Seance, SeanceEnCours } from './types.ts';
+import type {
+  Bibliotheque,
+  Debrief,
+  Instrument,
+  PropositionMorceau,
+  ResultatQuiz,
+  Seance,
+  SeanceEnCours,
+} from './types.ts';
 
 const KEY = 'vml-state-v2';
 const KEY_V1 = 'vml-state-v1';
@@ -48,6 +56,10 @@ export interface ProfilLocal {
   lastSync: string | null;
   outbox: Envoi[];
   par: Record<string, DonneesInstrument>;
+  /** Bibliothèque de morceaux lue dans le dépôt (absent avant 2.9). */
+  biblio?: { b: Bibliotheque | null; erreurs: string[] };
+  /** Propositions de morceaux faites depuis l'appli (absent avant 2.9). */
+  propositions?: Record<string, { sha: string; p: PropositionMorceau | null }>;
 }
 
 export interface Racine {

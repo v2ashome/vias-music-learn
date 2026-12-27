@@ -1,11 +1,12 @@
 // Préparation du message pour l'IA et enregistrement de sa réponse dans le dépôt.
 import { save, profil, instrument, inst, today } from './store.svelte.ts';
 import { sync } from './sync.svelte.ts';
-import { instrumentPaths } from './paths.ts';
+import { bibliothequePaths, instrumentPaths } from './paths.ts';
 import { findRetour } from './debrief.ts';
 import { buildPrompt, appendJournal, type Reponse } from './ia.ts';
 import type { Debrief } from './types.ts';
 import { resumeQuiz } from './manche.ts';
+import { propositionsEnAttente } from './bibliotheque.ts';
 import { quizDepuis, quizInstrument } from './quiz-suivi.ts';
 
 /** Débriefs sans bilan du prof, du plus ancien au plus récent. */
@@ -35,6 +36,11 @@ export function promptActuel(): string {
     debriefs: debriefsSansBilan(),
     dernierBilan: dernier ? d.retours[dernier].text : '',
     quiz: resumeQuiz(quizDepuis(quizInstrument(), dernier ?? null)),
+    bibliotheque: p.biblio?.b ?? null,
+    propositions: propositionsEnAttente(
+      Object.fromEntries(Object.entries(p.propositions ?? {}).map(([n, v]) => [n, v.p])),
+      p.biblio?.b ?? null,
+    ),
   });
 }
 
@@ -60,6 +66,7 @@ export function planEnregistrement(r: Reponse) {
     seance: r.seance ?? null,
     etat: !!r.etat,
     journal: !!r.journal,
+    bibliotheque: r.bibliotheque ?? null,
     erreurs,
     avertissements,
   };
@@ -91,6 +98,12 @@ export async function enregistrer(r: Reponse) {
     const text = JSON.stringify(r.seance, null, 2) + '\n';
     p.outbox.push({ path: P.seance, text, message: `Séance ${r.seance.id}${via}`, mode: 'remplacer' });
     d.seance = r.seance;
+  }
+  if (r.bibliotheque) {
+    const text = JSON.stringify(r.bibliotheque, null, 2) + '\n';
+    const path = bibliothequePaths(p.config.dossier).fichier;
+    p.outbox.push({ path, text, message: `Bibliothèque de morceaux${via}`, mode: 'remplacer' });
+    p.biblio = { b: r.bibliotheque, erreurs: [] };
   }
   save();
   await sync();

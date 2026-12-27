@@ -4,6 +4,15 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ## Non publié
 
+## 2.9.0 — 2026-12-27
+
+### Ajouté
+
+- Bibliothèque de morceaux (accueil › « Bibliothèque de morceaux »), commune aux instruments du profil. Les morceaux sont rangés par statut (en cours, à apprendre, acquis). Chaque fiche donne les passages travaillés avec leur tablature et leur consigne, la tonalité, l'accordage, le tempo, la source vérifiée et les réglages exacts du son (appareil, mémoire, type d'ampli, réglages, effets), plus un métronome réglable au tempo d'un passage.
+- « Proposer un morceau » : titre, artiste, lien ou tablature, ce que tu veux travailler (avec dictée). La proposition part dans le suivi (`Suivi/bibliotheque/propositions/`) et reste « en attente du prof » jusqu'à sa réponse.
+- Copier/coller avec l'IA : le message contient la bibliothèque et les propositions en attente. La réponse peut contenir un bloc `=== BIBLIOTHEQUE ===` (fichier complet, vérifié avant enregistrement) qui remplace `Suivi/bibliotheque.json`.
+- MANUEL-IA section 4.7, README, AGENTS.md et APPLI.md : formats de la bibliothèque et des propositions.
+
 ## 2.8.0 — 2026-12-27
 
 ### Ajouté
