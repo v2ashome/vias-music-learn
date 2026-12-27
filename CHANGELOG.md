@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ## Non publié
 
+## 2.8.0 — 2026-12-27
+
+### Ajouté
+
+- Enregistrement audio pour se réécouter. Pendant un exercice, le bloc « S'enregistrer et se réécouter » enregistre au micro (son de l'instrument gardé tel quel, sans filtre de voix), avec chrono et indicateur de niveau, arrêt seul au bout de 10 minutes. Les prises de l'exercice s'affichent dessous : écouter, partager ou télécharger, supprimer.
+- Écran « Mes enregistrements » (accueil) : toutes les prises, rangées par séance, plus un enregistrement libre hors séance, et la place utilisée (environ 0,7 Mo par minute).
+- Les enregistrements restent sur l'appareil : ils ne sont pas envoyés au dépôt de suivi.
+
 ## 2.7.0 — 2026-12-22
 
 ### Ajouté

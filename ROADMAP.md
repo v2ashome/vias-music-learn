@@ -10,3 +10,4 @@ Rien en attente pour l'instant.
 - Accordeur micro (validé le 22/12/2026, livré en 2.4.0).
 - Mise en route guidée pour un nouvel utilisateur (validée le 22/12/2026, livrée en 2.5.0) : réglages avec exemples et lien GitHub accepté, assistant en 4 étapes.
 - Quiz des notes sur un manche dessiné (demandé le 22/12/2026, livré en 2.6.0).
+- Enregistrement audio pour se réécouter (demandé le 27/12/2026, livré en 2.8.0) : prises gardées sur l'appareil, sans envoi au suivi.
