@@ -8,6 +8,14 @@ export function profilPath(dossier: string): string {
   return `${clean(dossier)}/profil.json`;
 }
 
+/** Bibliothèque de morceaux, commune aux instruments du profil. */
+export function bibliothequePaths(dossier: string) {
+  return {
+    fichier: `${clean(dossier)}/bibliotheque.json`,
+    propositions: `${clean(dossier)}/bibliotheque/propositions`,
+  };
+}
+
 export function instrumentPaths(dossier: string, instrumentId: string) {
   const base = `${clean(dossier)}/${instrumentId}`;
   return {

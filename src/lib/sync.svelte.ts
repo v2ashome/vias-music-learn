@@ -1,11 +1,12 @@
 // Synchronisation : envoie la file d'attente, puis récupère ce qui a changé en ligne.
 import { app, save, profil, donnees, rattacherV1, type ProfilLocal, type Config, type Envoi } from './store.svelte.ts';
 import { makeClient } from './github.js';
-import { instrumentPaths, profilPath } from './paths.ts';
+import { bibliothequePaths, instrumentPaths, profilPath } from './paths.ts';
+import { lireBibliotheque } from './bibliotheque.ts';
 import { parseProfil, checkSeance } from './validate.ts';
 import { appendJournal } from './ia.ts';
 import { messageErreur } from './onboarding.ts';
-import type { Debrief, Instrument, Profil, ResultatQuiz, SeanceEnCours } from './types.ts';
+import type { Debrief, Instrument, Profil, PropositionMorceau, ResultatQuiz, SeanceEnCours } from './types.ts';
 
 type Client = ReturnType<typeof makeClient>;
 
@@ -68,6 +69,7 @@ async function doSync() {
         p.instrument = lu.instruments[0]?.id ?? null;
     }
     await rattacherV1();
+    await syncBibliotheque(gh, p);
 
     // 3. Instrument actif d'abord, puis les autres
     const ordre = [...p.instruments].sort((a, b) => Number(b.id === p.instrument) - Number(a.id === p.instrument));
@@ -80,6 +82,31 @@ async function doSync() {
   } finally {
     net.syncing = false;
   }
+}
+
+async function syncBibliotheque(gh: Client, p: ProfilLocal) {
+  const B = bibliothequePaths(p.config.dossier);
+  const f = await gh.readFile(B.fichier);
+  p.biblio = f ? lireBibliotheque(f.text) : { b: null, erreurs: [] };
+  const liste = await gh.listDir(B.propositions);
+  const next: NonNullable<ProfilLocal['propositions']> = {};
+  for (const x of liste.filter((x) => x.type === 'file' && x.name.endsWith('.json'))) {
+    const known = p.propositions?.[x.name];
+    if (known && (known.sha === x.sha || known.sha === '')) next[x.name] = { ...known, sha: x.sha };
+    else {
+      const r = await gh.readFile(x.path);
+      let prop: PropositionMorceau | null;
+      try {
+        prop = r ? JSON.parse(r.text) : null;
+      } catch {
+        prop = null;
+      }
+      next[x.name] = { sha: x.sha, p: prop };
+    }
+  }
+  for (const [n, v] of Object.entries(p.propositions ?? {})) if (!next[n] && v.sha === '') next[n] = v;
+  p.propositions = next;
+  save();
 }
 
 async function syncInstrument(gh: Client, p: ProfilLocal, i: Instrument) {

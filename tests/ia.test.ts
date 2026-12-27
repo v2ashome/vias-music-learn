@@ -30,6 +30,32 @@ describe('buildPrompt', () => {
     expect(t).toContain('- 22/12 · Quelle note ? · 7/10');
     expect(buildPrompt(base)).not.toContain('Quiz des notes');
   });
+  it('donne la bibliothèque et les propositions en attente', () => {
+    const t = buildPrompt({
+      ...base,
+      bibliotheque: { format: 1, morceaux: [{ id: 'a', titre: 'Riff', artiste: 'Bowie', statut: 'en-cours' }] },
+      propositions: [
+        {
+          nom: '2026-12-27-dream-on-dv.json',
+          p: {
+            format: 1,
+            type: 'proposition-morceau',
+            date: '2026-12-27',
+            appareil: 'dv',
+            titre: 'Dream On',
+            artiste: 'Aerosmith',
+            instrument: null,
+            source: 'https://exemple.org/tab',
+            souhait: 'intro',
+          },
+        },
+      ],
+    });
+    expect(t).toContain('## Bibliothèque de morceaux');
+    expect(t).toContain('"titre": "Riff"');
+    expect(t).toContain('- Dream On (Aerosmith) : intro [proposition : 2026-12-27-dream-on-dv.json]');
+    expect(buildPrompt(base)).not.toContain('## Bibliothèque');
+  });
   it('entoure les fichiers de quatre accents graves pour garder leurs tablatures', () => {
     expect(buildPrompt(base)).toContain('````markdown\n# État\n```\ne|--0--\n```\n````');
   });
@@ -45,6 +71,17 @@ describe('buildPrompt', () => {
 });
 
 describe('parseReply', () => {
+  it('lit et vérifie le bloc BIBLIOTHEQUE', () => {
+    const b = { format: 1, morceaux: [{ id: 'riff', titre: 'Riff', artiste: 'Bowie', statut: 'en-cours' }] };
+    const ok = parseReply(`=== BIBLIOTHÈQUE ===\n\`\`\`json\n${JSON.stringify(b)}\n\`\`\`\n=== FIN ===`);
+    expect(ok.erreurs).toEqual([]);
+    expect(ok.bibliotheque?.morceaux[0].id).toBe('riff');
+    const ko = parseReply(
+      `=== BIBLIOTHEQUE ===\n${JSON.stringify({ format: 1, morceaux: [{ id: 'x' }] })}\n=== FIN ===`,
+    );
+    expect(ko.bibliotheque).toBeUndefined();
+    expect(ko.erreurs[0]).toMatch(/^Bibliothèque : /);
+  });
   const reponse = [
     'Très bon débrief ! Voici la suite.',
     '',
