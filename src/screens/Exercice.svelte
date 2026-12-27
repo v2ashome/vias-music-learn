@@ -1,9 +1,10 @@
 <script>
   import { onMount } from 'svelte';
-  import { go, save, inst } from '../lib/store.svelte.ts';
+  import { go, save, inst, profil } from '../lib/store.svelte.ts';
   import { touch, REQUIRED, metroInit, goToExercise, countPassage } from '../lib/session.ts';
   import Metronome from '../components/Metronome.svelte';
   import NoteDictee from '../components/NoteDictee.svelte';
+  import Enregistreur from '../components/Enregistreur.svelte';
   import { keepScreenOn, endSignal } from '../lib/device.js';
 
   const s = $derived(inst()?.seance);
@@ -130,6 +131,23 @@
                 placeholder="Ressenti, difficulté, ce que tu as remarqué…"
               />
               <div class="quiet small">Facultatif. Tu la retrouveras dans ton débrief à la fin.</div>
+            </div>
+          </details>
+          <details class="card note">
+            <summary>S'enregistrer et se réécouter</summary>
+            <div style="margin-top: 10px">
+              <Enregistreur
+                contexte={{
+                  profil: profil()?.id ?? '',
+                  instrument: profil()?.instrument ?? null,
+                  seance: c.seanceId,
+                  num: e.num,
+                  titre: `${c.seanceId} · ${e.num}. ${e.titre}`,
+                }}
+              />
+              <div class="quiet small" style="margin-top: 6px">
+                Les prises restent sur cet appareil : elles ne sont pas envoyées au suivi.
+              </div>
             </div>
           </details>
         {/key}

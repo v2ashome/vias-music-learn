@@ -125,6 +125,9 @@
     <button class="card small" style="text-align: left" onclick={() => go('quizmanche')}>
       Quiz des notes sur le manche ›
     </button>
+    <button class="card small" style="text-align: left" onclick={() => go('enregistrements')}>
+      Mes enregistrements ›
+    </button>
   {/if}
   {#if ins && s}
     <button class="card small" style="text-align: left" onclick={() => go('ia')}>
