@@ -4,6 +4,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), ver
 
 ## Non publié
 
+## 2.10.0 — 2026-12-29
+
+### Modifié
+
+- Nouvel écran d'exercice, pensé pour un téléphone : tout tient sur un écran. Un manche dessiné montre les doigts qui se déplacent d'étape en étape (accords, riff, araignée), avec la barre des étapes dessous ; une seule phrase dit quoi faire ; le détail (consigne, tablature, objectif, cordes, cases, doigts) est rangé derrière « Un doute ? ».
+- Le chrono part tout seul à l'ouverture de l'exercice et compte sans jamais couper (« environ 3 min »). Toucher le chrono le met en pause. Il s'arrête quand tu quittes l'exercice ; le temps joué et les passages vont dans le débrief comme avant.
+- La note, la dictée et l'enregistrement sont regroupés dans « Noter, s'enregistrer ». Le métronome n'apparaît que si le prof l'a préréglé.
+- Format de séance : nouveaux champs facultatifs par exercice `action` (une phrase), `doute` (le détail) et `manche` (étapes, doigts, cordes muettes, corde seule, cases, durée d'une étape), vérifiés par l'appli. Les séances de l'ancien format s'affichent toujours (consigne en grand, tablature à la place du manche).
+- MANUEL-IA (section 4.3, principes, vérifications) et message pour l'IA : décrivent ces champs et la règle « une seule chose chronométrée par exercice ».
+
 ## 2.9.1 — 2026-12-27
 
 ### Ajouté

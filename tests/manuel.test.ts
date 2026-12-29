@@ -24,6 +24,7 @@ describe('MANUEL-IA.md', () => {
 
   it("donne une séance d'exemple acceptée par l'appli", () => {
     expect(checkSeance(seance)).toEqual([]);
+    expect(seance.exercices.some((e: { manche?: unknown; action?: string }) => e.manche && e.action)).toBe(true);
   });
 
   it("décrit le format copier/coller que l'appli sait lire", async () => {

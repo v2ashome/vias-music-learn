@@ -37,7 +37,33 @@ export interface ExerciceSeance {
   tab?: string;
   mesure?: string;
   metronome?: MetronomePreset;
+  /** Une phrase courte : ce que l'élève fait, affichée en grand. */
+  action?: string;
+  /** Le détail, caché derrière « Un doute ? ». */
+  doute?: string;
+  /** Manche dessiné où les doigts se déplacent d'étape en étape. */
+  manche?: MancheExercice;
   [cle: string]: unknown;
+}
+
+/** Position d'un doigt : [corde 1 (Mi aigu) à 6, case] ; null = doigt levé. */
+export type PositionDoigt = [number, number] | null;
+
+export interface EtapeManche {
+  nom: string;
+  doigts: Partial<Record<'index' | 'majeur' | 'annulaire' | 'auriculaire', PositionDoigt>>;
+  /** Cordes à ne pas jouer (grisées). */
+  muettes?: number[];
+}
+
+export interface MancheExercice {
+  /** [première, dernière] case dessinée ; par défaut celles où vont les doigts. */
+  cases?: [number, number];
+  /** Une seule corde jouée : les autres sont grisées. */
+  corde?: number;
+  /** Durée d'une étape en millisecondes (2000 par défaut). */
+  pas_ms?: number;
+  etapes: EtapeManche[];
 }
 
 /** <dossier>/<instrument>/seance-prochaine.json */
@@ -93,7 +119,15 @@ export interface SeanceEnCours {
   majLe?: string;
   ressenti: { fatigue: number; tension: number; note: string };
   exIndex: number;
-  timer: { left: number; endAt: number | null; startedAt?: number | null; compte?: boolean };
+  /** Chrono de l'exercice affiché : startedAt = en marche ; ecoule = secondes déjà comptées pour ce passage. */
+  timer: {
+    left: number;
+    endAt: number | null;
+    startedAt?: number | null;
+    compte?: boolean;
+    ecoule?: number;
+    pause?: boolean;
+  };
   exercices: {
     num: number;
     joueS: number;

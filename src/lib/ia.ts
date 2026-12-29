@@ -80,7 +80,8 @@ export function buildPrompt(c: Contexte): string {
     '## Format de la séance (JSON)',
     '- Racine : "format": 1, "id" (court et nouveau : R1, R2…), "titre", et en option "sous_titre", "instrument", "note", "questions" ([{ "question", "reponse" }]).',
     '- "exercices" : liste ; chaque exercice a OBLIGATOIREMENT "num", "titre", "cordes", "frettes", "doigts", "duree_min" (nombre), "objectif".',
-    '- En option : "tab" (lignes séparées par \\n), "consigne", "mesure" (une valeur chiffrée que l\'élève relèvera), "metronome" : { "bpm", "mesure" ("2/4", "3/4", "4/4", "5/4", "6/8", "7/8", "12/8"), "subdivision" (1 à 4), "cible_bpm", "motif", "note" }.',
+    '- Recommandé, pour un écran de téléphone : "action" (UNE phrase courte : ce que l\'élève fait), "doute" (le détail, caché derrière « Un doute ? »), "manche" : { "etapes": [ { "nom" (ex. "Lam", "2"), "doigts": { "index"|"majeur"|"annulaire"|"auriculaire": [corde 1 = Mi aigu à 6 = Mi grave, case] ou null = levé }, "muettes" (cordes à ne pas jouer) } ], en option "corde" (une seule corde jouée), "cases" ([première, dernière]), "pas_ms" (durée d\'une étape, 2000 par défaut) }. Le chrono compte au-delà de duree_min sans couper : une seule chose chronométrée par exercice.',
+    '- En option : "tab" (lignes séparées par \\n), "consigne" (ancien champ, préférer "doute"), "mesure" (une valeur chiffrée que l\'élève relèvera), "metronome" : { "bpm", "mesure" ("2/4", "3/4", "4/4", "5/4", "6/8", "7/8", "12/8"), "subdivision" (1 à 4), "cible_bpm", "motif", "note" }.',
     '- Pour un instrument sans cordes, remplis "cordes", "frettes", "doigts" au mieux (piano : main, notes, doigtés).',
     '- Ne présente jamais comme exacte une tablature ou un tempo non vérifiés.',
   );

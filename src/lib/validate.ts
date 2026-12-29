@@ -1,6 +1,7 @@
 // Vérification des fichiers écrits par le prof (humain ou IA) avant de les utiliser.
 import { REQUIRED_FIELDS } from './debrief.ts';
 import { MESURES } from './metronome.js';
+import { checkManche } from './presentation.ts';
 import type { Profil, Seance } from './types.ts';
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -21,6 +22,9 @@ export function checkSeance(v: unknown): string[] {
     for (const k of ['num', 'titre', ...REQUIRED_FIELDS]) if (!filled(e[k])) err.push(`${nom} : il manque « ${k} ».`);
     if (e.duree_min !== undefined && !(Number(e.duree_min) > 0))
       err.push(`${nom} : « duree_min » doit être un nombre.`);
+    for (const k of ['action', 'doute'])
+      if (e[k] !== undefined && typeof e[k] !== 'string') err.push(`${nom} : « ${k} » doit être un texte.`);
+    if (e.manche !== undefined) err.push(...checkManche(e.manche, nom));
     if (e.metronome !== undefined) {
       if (!isObj(e.metronome)) err.push(`${nom} : « metronome » doit être un objet.`);
       else {
