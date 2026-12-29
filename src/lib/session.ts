@@ -32,6 +32,7 @@ const timerFor = (s: Seance, k: number) => ({
   endAt: null,
   startedAt: null,
   compte: false,
+  ecoule: 0,
 });
 
 export function startSession(fromRemote?: SeanceEnCours, startAt = 0) {
@@ -71,8 +72,7 @@ export function goToExercise(k: number) {
   const c = d?.current;
   const s = d?.seance;
   if (!c || !s || k < 0 || k >= s.exercices.length) return;
-  const t = c.timer;
-  if (t.endAt && t.startedAt) c.exercices[c.exIndex].joueS += Math.round((Date.now() - t.startedAt) / 1000);
+  arreterChrono();
   c.exIndex = k;
   c.timer = timerFor(s, k);
   touch();
@@ -88,6 +88,33 @@ export function countPassage() {
   x.passages = (x.passages || 0) + 1;
   c.timer.compte = true;
 }
+
+/** Lance le chrono de l'exercice affiché (à l'ouverture de l'écran) ; il compte sans jamais s'arrêter tout seul. */
+export function demarrerChrono() {
+  const c = inst()?.current;
+  if (!c || c.timer.startedAt) return;
+  countPassage();
+  c.timer.startedAt = Date.now();
+  c.timer.endAt = null;
+  touch();
+}
+
+/** Arrête le chrono et ajoute le temps au temps joué de l'exercice (pause, changement d'exercice, sortie de l'écran). */
+export function arreterChrono() {
+  const c = inst()?.current;
+  const t = c?.timer;
+  if (!c || !t?.startedAt) return;
+  const s = Math.max(0, Math.round((Date.now() - t.startedAt) / 1000));
+  c.exercices[c.exIndex].joueS += s;
+  t.ecoule = (t.ecoule || 0) + s;
+  t.startedAt = null;
+  t.endAt = null;
+  touch();
+}
+
+/** Secondes affichées par le chrono pour ce passage. */
+export const secondesChrono = (t: SeanceEnCours['timer'], now = Date.now()) =>
+  (t.ecoule || 0) + (t.startedAt ? Math.max(0, Math.floor((now - t.startedAt) / 1000)) : 0);
 
 export function abandonSession() {
   const d = inst();

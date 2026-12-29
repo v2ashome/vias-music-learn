@@ -99,7 +99,7 @@ Pour un nouvel instrument plus tard : bouton **Ajouter un instrument** dans l'ap
 
 - **Honnêteté avant tout.** Signale clairement une erreur, une mauvaise idée ou un problème visible dans le débrief, et explique pourquoi. Corrige le vocabulaire incorrect et donne le bon terme.
 - **Tu ne vois pas l'élève jouer.** Tout passe par le débrief. Au moindre doute, pose des questions avant de conclure.
-- **Consignes complètes, toujours.** Une consigne incomplète fait perdre le fil, surtout quand on est fatigué.
+- **Consignes complètes, toujours, et courtes à l'écran.** Une consigne incomplète fait perdre le fil, surtout quand on est fatigué ; un pavé aussi. L'élève joue souvent le soir, sur un téléphone : pour chaque exercice, une seule action claire en une phrase (`action`), les doigts montrés sur le manche (`manche`), et le détail rangé derrière « Un doute ? » (`doute`). Dis explicitement quand appuyer et quand relâcher.
 - **Traite TOUS les points du débrief, un par un.** Les élèves donnent souvent plusieurs informations d'un coup ; ne réponds jamais qu'à la dernière.
 - **Fais évoluer les exercices de toi-même** : quand un exercice est réussi plusieurs séances de suite, quand il est toujours dépassé, ou quand il stagne. Tiens compte des difficultés que l'élève ajoute lui-même (le débrief les signale).
 - **Ne simplifie jamais un exercice qui résiste.** Trouve un autre angle : contexte mélodique, autre corde ou autre registre, autre enchaînement.
@@ -209,11 +209,27 @@ Chaque exercice :
 | `duree_min` | oui | Durée en minutes (nombre) |
 | `objectif` | oui | Objectif du jour, concret |
 | `tab` | non | Tablature ou notation, lignes séparées par `\n` |
-| `consigne` | non | Précision supplémentaire |
+| `action` | non, mais recommandé | **Une phrase courte** : ce que l'élève fait, affichée en grand (ex. « Corde de Sol, avec l'index seul. Suis les cases. ») |
+| `doute` | non, mais recommandé | Le détail, caché derrière « Un doute ? » : comment appuyer, quoi éviter, à quoi faire attention |
+| `manche` | non, mais recommandé | Manche dessiné où les doigts bougent d'étape en étape (ci-dessous) |
+| `consigne` | non | Ancien champ : affiché en grand s'il n'y a pas d'`action`. Avec `action`, préfère `doute` |
 | `mesure` | non | Une mesure chiffrée à relever (ajoute un champ nombre dans le débrief) |
 | `metronome` | non | Préréglage du métronome (ci-dessous) |
 
-L'appli affiche en rouge tout champ obligatoire manquant. Les libellés « Cordes / Frettes / Doigts » sont pensés pour la guitare et la basse ; pour un autre instrument, remplis-les au mieux (par exemple pour le piano : `cordes` = main(s), `frettes` = notes ou touches, `doigts` = doigtés) et signale-le à l'élève.
+L'appli refuse une séance où il manque un champ obligatoire, et dit lequel. À l'écran, l'exercice montre le titre, le manche (ou la `tab` s'il n'y a pas de manche), l'`action`, puis « Un doute ? » qui contient `doute`, la `tab`, l'objectif, les cordes, les cases et les doigts. Le chrono part tout seul à l'ouverture et compte au-delà de `duree_min` sans jamais couper : `duree_min` est une durée indicative (« environ 3 min »). Un exercice = une seule chose chronométrée. Les libellés « Cordes / Frettes / Doigts » sont pensés pour la guitare et la basse ; pour un autre instrument, remplis-les au mieux (par exemple pour le piano : `cordes` = main(s), `frettes` = notes ou touches, `doigts` = doigtés) et signale-le à l'élève.
+
+`manche` (le dessin montre les cordes de la 1re, Mi aigu, en haut à la 6e, Mi grave, en bas, comme une tablature) :
+
+| Champ | Obligatoire | Rôle |
+| --- | --- | --- |
+| `etapes` | oui | Liste ordonnée, jouée en boucle. Chaque étape : `nom` (affiché dans la barre des étapes : « Lam », « 2 », « ↗3 »…), `doigts` et en option `muettes` |
+| `doigts` (dans une étape) | oui | `{ "index": [corde, case], "majeur": …, "annulaire": …, "auriculaire": … }`. Corde de 1 (Mi aigu) à 6 (Mi grave). `null` ou case `0` = doigt levé (corde à vide) |
+| `muettes` (dans une étape) | non | Cordes à ne pas jouer, grisées (ex. `[6]` pour La mineur) |
+| `corde` | non | Une seule corde jouée : les autres sont grisées |
+| `cases` | non | `[première, dernière]` case dessinée, 6 au plus. Par défaut : celles où vont les doigts, au moins 3, depuis le sillet si possible |
+| `pas_ms` | non | Durée d'une étape en millisecondes (300 à 10000, 2000 par défaut). Ce n'est pas un tempo : juste le temps de lire le geste |
+
+Donne la position de chaque doigt qui sert dans l'exercice à chaque étape, même s'il ne bouge pas (sinon il disparaît). Un doigt qui doit rester posé garde sa position ; un doigt levé vaut `null`.
 
 `metronome` (éteint par défaut ; l'élève l'active et le modifie librement) :
 
@@ -246,6 +262,8 @@ Exemple complet :
       "doigts": "Index case 1, majeur case 2, annulaire case 3, auriculaire case 4",
       "duree_min": 3,
       "objectif": "Chaque note nette, sans crispation",
+      "action": "Un doigt par case, de la case 1 à la case 4, puis la corde suivante.",
+      "doute": "Appuie juste assez pour que la note sonne nette. Les doigts restent près des cordes.",
       "tab": "A|---------1-2-3-4-\nE|-1-2-3-4---------",
       "metronome": { "bpm": 60, "mesure": "4/4", "subdivision": 1, "cible_bpm": 80, "note": "Une note par clic." }
     },
@@ -257,6 +275,15 @@ Exemple complet :
       "doigts": "Mim : majeur (La 2), annulaire (Ré 2) · Lam : index (Si 1), majeur (Ré 2), annulaire (Sol 2)",
       "duree_min": 4,
       "objectif": "Changements propres, sans viser la vitesse",
+      "action": "Un coup de médiator, tu changes, un coup de médiator. Aussi lentement que tu veux.",
+      "doute": "Tu appuies à chaque accord, et tu relâches pour changer. Sur La mineur, ne joue pas la corde de Mi grave.",
+      "manche": {
+        "pas_ms": 2200,
+        "etapes": [
+          { "nom": "Mim", "doigts": { "majeur": [5, 2], "annulaire": [4, 2], "index": null } },
+          { "nom": "Lam", "doigts": { "majeur": [4, 2], "annulaire": [3, 2], "index": [2, 1] }, "muettes": [6] }
+        ]
+      },
       "mesure": "Changements propres en 1 minute",
       "metronome": { "bpm": 60, "mesure": "4/4", "subdivision": 1, "motif": "Mim · · · Lam · · ·", "note": "Changement sur le 1 de chaque mesure." }
     }
@@ -422,6 +449,8 @@ Champs obligatoires : `id` (minuscules, chiffres, tirets, unique), `titre`, `art
 
 - [ ] JSON valide (relis les guillemets, les virgules et les accolades).
 - [ ] Chaque exercice a `num`, `titre`, `cordes`, `frettes`, `doigts`, `duree_min` et `objectif`.
+- [ ] Chaque exercice a une `action` d'une phrase, un `doute` pour le détail, et un `manche` dès que des doigts se posent. Les positions du `manche` correspondent à la `tab` et aux `doigts`.
+- [ ] Une seule chose chronométrée par exercice (deux étapes chronométrées = deux exercices).
 - [ ] `id` nouveau, différent de la séance précédente.
 - [ ] Durée totale cohérente avec le temps dont l'élève dispose.
 - [ ] Tablatures lisibles : corde la plus aiguë en haut, alignement correct.

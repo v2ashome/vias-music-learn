@@ -1,11 +1,14 @@
 <script>
+  // Un exercice sur un écran : le manche avec les doigts, une phrase, le détail sur demande, un chrono qui part tout seul.
   import { onMount } from 'svelte';
   import { go, save, inst, profil } from '../lib/store.svelte.ts';
-  import { touch, REQUIRED, metroInit, goToExercise, countPassage } from '../lib/session.ts';
+  import { touch, metroInit, goToExercise, demarrerChrono, arreterChrono, secondesChrono } from '../lib/session.ts';
+  import { action, doute } from '../lib/presentation.ts';
   import Metronome from '../components/Metronome.svelte';
   import NoteDictee from '../components/NoteDictee.svelte';
   import Enregistreur from '../components/Enregistreur.svelte';
-  import { keepScreenOn, endSignal } from '../lib/device.js';
+  import MancheAnime from '../components/MancheAnime.svelte';
+  import { keepScreenOn } from '../lib/device.js';
 
   const s = $derived(inst()?.seance);
   const c = $derived(inst()?.current);
@@ -14,56 +17,53 @@
   const t = $derived(c?.timer);
   let now = $state(Date.now());
 
-  const running = $derived(!!t?.endAt);
-  const left = $derived(t ? (t.endAt ? Math.max(0, Math.ceil((t.endAt - now) / 1000)) : t.left) : 0);
-  const done = $derived(!running && left === 0);
+  const running = $derived(!!t?.startedAt);
+  const sec = $derived(t ? secondesChrono(t, now) : 0);
+  const cible = $derived((Number(e?.duree_min) || 0) * 60);
   const fmt = (x) => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`;
-  const labels = { cordes: 'Cordes', frettes: 'Frettes', doigts: 'Doigts', duree_min: 'Durée', objectif: 'Objectif' };
+  const details = $derived(
+    e
+      ? [
+          ['Objectif', e.objectif],
+          ['Cordes', e.cordes],
+          ['Cases', e.frettes],
+          ['Doigts', e.doigts],
+        ].filter(([, v]) => v !== undefined && v !== null && v !== '')
+      : [],
+  );
 
   $effect.pre(() => {
     if (c && e && !c.exercices[i].metro) c.exercices[i].metro = metroInit(e);
   });
 
+  // Le chrono part dès que l'exercice s'affiche (et à chaque changement d'exercice).
+  $effect(() => {
+    void i;
+    if (c && e && !c.timer.startedAt && !c.timer.pause) demarrerChrono();
+  });
+
   onMount(() => {
     keepScreenOn(true);
-    const iv = setInterval(() => {
-      now = Date.now();
-      if (t?.endAt && now >= t.endAt) {
-        stop(0);
-        endSignal();
-      }
-    }, 250);
+    const iv = setInterval(() => (now = Date.now()), 500);
     return () => {
       clearInterval(iv);
+      arreterChrono();
       keepScreenOn(false);
     };
   });
 
-  function stop(rest) {
-    c.exercices[i].joueS += Math.round((Date.now() - t.startedAt) / 1000);
-    t.left = rest;
-    t.endAt = null;
-    t.startedAt = null;
-    touch();
-  }
-  function toggle() {
-    if (running) return stop(left);
-    if (done) {
-      t.left = (Number(e.duree_min) || 0) * 60;
-      t.compte = false;
+  function pause() {
+    if (running) {
+      arreterChrono();
+      t.pause = true;
+    } else {
+      t.pause = false;
+      demarrerChrono();
     }
-    countPassage();
-    t.startedAt = Date.now();
-    t.endAt = Date.now() + t.left * 1000;
-    touch();
-  }
-  function plusMinute() {
-    if (running) t.endAt += 60000;
-    else t.left += 60;
     touch();
   }
   function moveTo(k) {
-    if (running) stop(left);
+    arreterChrono();
     if (k < 0) return go('ressenti');
     if (k >= s.exercices.length) return go('debrief');
     goToExercise(k);
@@ -72,8 +72,7 @@
 </script>
 
 {#if c && e}
-  <main class="main">
-    <div class="progress"><div style="width: {((i + 1) / s.exercices.length) * 100}%"></div></div>
+  <main class="main ecran">
     <div class="row between" style="gap: 10px">
       <label class="quiet small jump">
         <span class="sr">Aller à l'exercice</span>
@@ -87,100 +86,107 @@
           {c.exercices[i].passages}e passage
         </span>{/if}
     </div>
-    {#if s.instrument}<div class="quiet small" style="margin-top: -10px">{s.instrument}</div>{/if}
-    <h1>{e.titre || 'Titre manquant'}</h1>
-    <div class="split">
-      <div class="stack">
-        <div class="card" style="padding: 4px 16px">
-          {#each REQUIRED as k, n (k)}
-            <div class="field" class:last={n === REQUIRED.length - 1}>
-              <div class="quiet small" style="width: 76px; flex: none">{labels[k]}</div>
-              {#if e[k] === undefined || e[k] === null || e[k] === ''}
-                <div class="missing">Manquant : à signaler au prof</div>
-              {:else}
-                <div style="font-size: 15px; {k === 'objectif' ? 'color: var(--accent)' : ''}">
-                  {k === 'duree_min' ? `${e[k]} min` : e[k]}
-                </div>
-              {/if}
-            </div>
-          {/each}
-        </div>
-        {#if e.consigne}<div class="card small">{e.consigne}</div>{/if}
-      </div>
-      <div class="stack">
-        {#if e.tab}<pre class="tab">{e.tab}</pre>{/if}
-        <div class="card row" style="gap: 14px">
-          <div class="clock" style="color: {done ? 'var(--ok)' : running ? 'var(--accent)' : 'var(--ink)'}">
-            {fmt(left)}
-          </div>
-          <button class="btn sm" onclick={plusMinute}>+1 min</button>
-        </div>
-        {#if done}<div style="color: var(--accent)" class="small">
-            Temps écoulé. Passe à la suite quand tu veux.
-          </div>{/if}
-        {#key i}
-          <details class="card note" open={!!c.exercices[i].texte}>
-            <summary>
-              Note sur cet exercice{#if c.exercices[i].texte}<span class="dot" aria-label="(remplie)">●</span>{/if}
-            </summary>
-            <div class="stack" style="gap: 8px; margin-top: 10px">
-              <NoteDictee
-                bind:value={c.exercices[i].texte}
-                onchange={touch}
-                label="Note sur l'exercice {e.num}"
-                placeholder="Ressenti, difficulté, ce que tu as remarqué…"
-              />
-              <div class="quiet small">Facultatif. Tu la retrouveras dans ton débrief à la fin.</div>
-            </div>
-          </details>
-          <details class="card note">
-            <summary>S'enregistrer et se réécouter</summary>
-            <div style="margin-top: 10px">
-              <Enregistreur
-                contexte={{
-                  profil: profil()?.id ?? '',
-                  instrument: profil()?.instrument ?? null,
-                  seance: c.seanceId,
-                  num: e.num,
-                  titre: `${c.seanceId} · ${e.num}. ${e.titre}`,
-                }}
-              />
-              <div class="quiet small" style="margin-top: 6px">
-                Les prises restent sur cet appareil : elles ne sont pas envoyées au suivi.
+    <h1 class="titre">{e.titre || 'Exercice'}</h1>
+
+    {#key i}
+      {#if e.manche?.etapes?.length}
+        <MancheAnime manche={e.manche} />
+      {:else if e.tab}
+        <pre class="tab">{e.tab}</pre>
+      {/if}
+    {/key}
+
+    <p class="action">{action(e)}</p>
+
+    {#key i}
+      <details class="doute">
+        <summary>Un doute ?</summary>
+        <div class="stack" style="gap: 10px; margin-top: 4px">
+          {#each doute(e) as p, k (k)}<p class="small">{p}</p>{/each}
+          {#if e.manche?.etapes?.length && e.tab}<pre class="tab">{e.tab}</pre>{/if}
+          <div class="card" style="padding: 4px 14px">
+            {#each details as [k, v], n (k)}
+              <div class="field" class:last={n === details.length - 1}>
+                <div class="quiet small" style="width: 70px; flex: none">{k}</div>
+                <div class="small" style={k === 'Objectif' ? 'color: var(--accent)' : ''}>{v}</div>
               </div>
-            </div>
-          </details>
-        {/key}
-        {#key i}{#if c.exercices[i].metro}
-            <Metronome preset={e.metronome || null} m={c.exercices[i].metro} onchange={touch} />
-          {/if}{/key}
-      </div>
-    </div>
+            {/each}
+          </div>
+        </div>
+      </details>
+
+      <details class="doute outils">
+        <summary>
+          Noter, s'enregistrer{#if c.exercices[i].texte}<span class="dot" aria-label="(note remplie)">●</span>{/if}
+        </summary>
+        <div class="stack" style="gap: 12px; margin-top: 4px">
+          <NoteDictee
+            bind:value={c.exercices[i].texte}
+            onchange={touch}
+            label="Note sur l'exercice {e.num}"
+            placeholder="Ressenti, difficulté, ce que tu as remarqué…"
+          />
+          <div class="quiet small">Facultatif. Tu la retrouveras dans ton débrief à la fin.</div>
+          <Enregistreur
+            contexte={{
+              profil: profil()?.id ?? '',
+              instrument: profil()?.instrument ?? null,
+              seance: c.seanceId,
+              num: e.num,
+              titre: `${c.seanceId} · ${e.num}. ${e.titre}`,
+            }}
+          />
+          <div class="quiet small">Les prises restent sur cet appareil : elles ne sont pas envoyées au suivi.</div>
+        </div>
+      </details>
+      {#if e.metronome && c.exercices[i].metro}
+        <Metronome preset={e.metronome} m={c.exercices[i].metro} onchange={touch} />
+      {/if}
+    {/key}
   </main>
-  <nav class="bar">
+  <nav class="bar pied">
     <button class="btn" aria-label="Exercice précédent" onclick={() => moveTo(i - 1)}>‹</button>
-    <button
-      class="btn primary"
-      style={running ? 'background: var(--surface); color: var(--accent); border: 1px solid var(--accent)' : ''}
-      onclick={toggle}
-    >
-      {done ? 'Relancer' : running ? 'Pause' : 'Démarrer'}
+    <button class="minuteur" aria-label={running ? 'Mettre le chrono en pause' : 'Reprendre le chrono'} onclick={pause}>
+      <span class="clock" style="color: {running ? 'var(--ink)' : 'var(--quiet)'}">{fmt(sec)}</span>
+      <span class="small" style="color: {sec >= cible && cible ? 'var(--ok)' : 'var(--quiet)'}">
+        {running ? (cible ? `environ ${e.duree_min} min` : '') : 'en pause'}
+      </span>
     </button>
-    <button class="btn" onclick={() => moveTo(i + 1)}>
-      {i === s.exercices.length - 1 ? 'Débrief ›' : 'Suivant ›'}
+    <button class="btn primary suivant" onclick={() => moveTo(i + 1)}>
+      {i === s.exercices.length - 1 ? 'Débrief' : 'Exercice suivant'}
     </button>
   </nav>
 {/if}
 
 <style>
-  .note summary {
-    cursor: pointer;
-    min-height: 36px;
+  .ecran {
+    gap: 14px;
+  }
+  .titre {
+    margin: 0;
+    font-size: 30px;
+    line-height: 1.05;
+  }
+  .action {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.35;
+  }
+  .doute summary {
+    min-height: 44px;
     display: flex;
     align-items: center;
+    cursor: pointer;
+    color: var(--accent);
     font-weight: 600;
   }
-  .note .dot {
+  .doute p {
+    margin: 0;
+  }
+  .outils summary {
+    color: var(--quiet);
+  }
+  .dot {
     color: var(--accent);
     margin-left: 6px;
     font-size: 12px;
@@ -205,30 +211,37 @@
     overflow: hidden;
     clip: rect(0 0 0 0);
   }
-  .progress {
-    height: 6px;
-    background: var(--line);
-    border-radius: 3px;
-    overflow: hidden;
-  }
-  .progress div {
-    height: 6px;
-    background: var(--accent);
-  }
   .field {
     display: flex;
     gap: 12px;
-    padding: 10px 0;
+    padding: 9px 0;
     border-bottom: 1px solid var(--line);
   }
   .field.last {
     border-bottom: 0;
   }
+  .pied {
+    align-items: center;
+  }
+  .minuteur {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    background: none;
+    border: 0;
+    padding: 0 4px;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+  }
   .clock {
-    flex: 1;
     font-family: 'Space Grotesk', sans-serif;
-    font-size: 48px;
+    font-size: 28px;
     font-weight: 700;
+    line-height: 1.1;
     font-variant-numeric: tabular-nums;
+  }
+  .suivant {
+    flex: 1;
   }
 </style>
